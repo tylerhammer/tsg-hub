@@ -159,22 +159,38 @@ final class TsgHubDrops
 		return samePlayer(message.substring(0, self.length()), self);
 	}
 
-	private static final Pattern PARAM = Pattern.compile("<([A-Za-z]+_\\d+)=([^>]*)>");
-	private static final Pattern PLACEHOLDER = Pattern.compile("<([A-Za-z]+_\\d+):[^>]*>");
+	// "<int_0=N>" sets a value and shows nothing, "<int_0:spacer>" or "<str_quest_name_0>" shows it, and
+	// "<switch,int_p1,his,her,their>" shows the option a value picks.
+	private static final Pattern TEMPLATE = Pattern.compile("<(?:((?:int|str)_\\w+)(?:=([^>]*)|:(\\w+))?|switch,(\\w+),([^>]*))>");
 
 	/**
-	 * Strips tags but keeps the values the game passes as parameters. Since the 2026-11-18 update a broadcast like
-	 * "Bones<int_0=44> (<int_0:spacer> coins)." defines a value in one tag and shows it where a placeholder tag sits.
+	 * Strips tags after filling in the game's broadcast templates, which it has used since the 2026-11-18 update:
+	 * "<int_0=14><int_0:spacer> x Runite ore<int_0=142926> (<int_0:spacer> coins)" shows "14 x Runite ore (142,926 coins)".
+	 * Values are set again, so they're filled in from left to right.
 	 */
 	static String plain(String raw)
 	{
-		Map<String, String> params = new HashMap<>();
-		Matcher defined = PARAM.matcher(raw);
-		while (defined.find()) params.put(defined.group(1), defined.group(2));
-		Matcher placed = PLACEHOLDER.matcher(PARAM.matcher(raw).replaceAll(""));
+		Map<String, String> values = new HashMap<>();
+		Matcher tag = TEMPLATE.matcher(raw);
 		StringBuilder out = new StringBuilder();
-		while (placed.find()) placed.appendReplacement(out, Matcher.quoteReplacement(params.getOrDefault(placed.group(1), "")));
-		placed.appendTail(out);
+		while (tag.find())
+		{
+			String shown = "";
+			if (tag.group(4) != null)
+			{
+				String[] options = tag.group(5).split(",", -1);
+				String picked = values.getOrDefault(tag.group(4), "");
+				if (picked.matches("\\d{1,9}") && Integer.parseInt(picked) < options.length) shown = options[Integer.parseInt(picked)];
+			}
+			else if (tag.group(2) != null) values.put(tag.group(1), tag.group(2));
+			else
+			{
+				String value = values.getOrDefault(tag.group(1), "");
+				shown = "spacer".equals(tag.group(3)) && value.matches("\\d{1,18}") ? String.format(Locale.ROOT, "%,d", Long.parseLong(value)) : value;
+			}
+			tag.appendReplacement(out, Matcher.quoteReplacement(shown));
+		}
+		tag.appendTail(out);
 		return Text.removeTags(out.toString());
 	}
 
