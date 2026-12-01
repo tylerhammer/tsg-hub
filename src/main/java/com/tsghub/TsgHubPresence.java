@@ -170,6 +170,23 @@ final class TsgHubPresence
 		return worlds;
 	}
 
+	// friendsOnline is the clan members on this player's friends list who are online, so the hub can notice an
+	// account playing outside the clan channel. Friends who aren't clan members are never sent.
+	private JsonArray friendsOnline()
+	{
+		JsonArray online = new JsonArray();
+		ClanSettings settings = client.getClanSettings();
+		NameableContainer<Friend> friends = client.getFriendContainer();
+		if (settings == null || friends == null) return online;
+		for (Friend friend : friends.getMembers())
+		{
+			if (friend == null || friend.getName() == null || friend.getWorld() <= 0) continue;
+			if (settings.findMember(friend.getName()) == null) continue;
+			online.add(obj("displayName", Text.toJagexName(friend.getName()), "world", friend.getWorld()));
+		}
+		return online;
+	}
+
 	private List<String> clanNames()
 	{
 		List<String> names = new ArrayList<>();
@@ -344,6 +361,7 @@ final class TsgHubPresence
 		JsonArray clanOnline = new JsonArray();
 		chatWorlds().forEach((n, w) -> clanOnline.add(obj("displayName", n, "world", w)));
 		payload.add("clanOnline", clanOnline);
+		payload.add("friendsOnline", friendsOnline());
 		return payload;
 	}
 
