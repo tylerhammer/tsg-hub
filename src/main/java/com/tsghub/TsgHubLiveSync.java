@@ -57,6 +57,11 @@ final class TsgHubLiveSync
 			String token = str(m, "token");
 			if (!id.isEmpty() && !token.isEmpty()) plugin.drops().sendScreenshot(id, token);
 		});
+		handlers.put("lootkey.screenshot", m -> {
+			String token = str(m, "token");
+			int slot = integer(m, "slot", -1);
+			if (slot >= 0 && !token.isEmpty()) plugin.lootKeys().onScreenshotToken(slot, token);
+		});
 		handlers.put("error", m -> {
 			String id = str(m, "id");
 			int status = integer(m, "status", 0);

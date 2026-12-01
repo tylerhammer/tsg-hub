@@ -90,6 +90,7 @@ public class TsgHubPlugin extends Plugin
 	@Getter private TsgHubPresence presence;
 	@Getter private TsgHubMemberMap memberMap;
 	@Getter private TsgHubDrops drops;
+	@Getter private TsgHubLootKeys lootKeys;
 	@Getter private TsgHubRecords records;
 	@Getter private TsgHubAnnouncements announcements;
 	@Getter private TsgHubNewsOverlay newsOverlay;
@@ -164,6 +165,7 @@ public class TsgHubPlugin extends Plugin
 		tracker = subscribe(new TsgHubGameTracker(this, client, clientThread, itemManager, executor));
 		coffer = subscribe(new TsgHubCoffer(this, client, body -> tracker.report("coffer", "POST", "/v1/coffer", null, body)));
 		sales = subscribe(new TsgHubSales(this, client, itemManager));
+		lootKeys = subscribe(new TsgHubLootKeys(this, client, itemManager));
 		trades = subscribe(new TsgHubTrades(this, client));
 		defence = subscribe(new TsgHubDefence(this, client, clientThread, partyService, wsClient, pluginManager, infoBoxManager, overlayManager, skillIconManager, config, gson, chat::defenceSpec));
 		defence.start();
