@@ -15,6 +15,7 @@ import javax.imageio.*;
 import lombok.*;
 import lombok.extern.slf4j.*;
 import net.runelite.api.*;
+import net.runelite.api.coords.*;
 import net.runelite.api.events.*;
 import net.runelite.client.ui.*;
 import net.runelite.client.util.*;
@@ -77,6 +78,7 @@ final class TsgHubDrops
 		body.addProperty("reporter", self);
 		int tick = client.getTickCount();
 		body.addProperty("tick", tick);
+		if (fromSelf(message, self)) place(body);
 		if (plugin.screenshotsEnabled() && fromSelf(message, self)) capture(body);
 		pending.removeIf(Future::isDone);
 		pending.add(executor.schedule(() -> {
@@ -104,6 +106,18 @@ final class TsgHubDrops
 		pending.forEach(task -> task.cancel(false));
 		pending.clear();
 		screenshots.clear();
+	}
+
+	private void place(JsonObject body)
+	{
+		body.addProperty("world", client.getWorld());
+		Player player = client.getLocalPlayer();
+		WorldView view = player == null ? null : player.getWorldView();
+		if (!plugin.locationSharingEnabled() || view == null || !view.isTopLevel() || view.isInstance()) return;
+		WorldPoint at = player.getWorldLocation();
+		body.addProperty("x", at.getX());
+		body.addProperty("y", at.getY());
+		body.addProperty("plane", at.getPlane());
 	}
 
 	private void capture(JsonObject body)
