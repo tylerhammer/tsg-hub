@@ -340,6 +340,10 @@ final class TsgHubPresence
 			payload.addProperty("y", at.getY());
 			payload.addProperty("plane", at.getPlane());
 		}
+		// Lets the hub DM a linked member whose account is online here without the plugin connected.
+		JsonArray clanOnline = new JsonArray();
+		chatWorlds().forEach((n, w) -> clanOnline.add(obj("displayName", n, "world", w)));
+		payload.add("clanOnline", clanOnline);
 		return payload;
 	}
 
