@@ -42,10 +42,22 @@ class TsgHubClan
 
 	boolean tick()
 	{
-		if (checkTicks <= 0) return false;
+		if (checkTicks <= 0) return stale();
 		checkTicks--;
 		if (client.getClanSettings() != null) checkTicks = 0;
 		return checkTicks == 0;
+	}
+
+	// stale reports clan settings or chat that changed since the last detect, such as settings that loaded after
+	// the login check gave up. No event fires for those. Settings missing during a world hop don't count.
+	private boolean stale()
+	{
+		ClanSettings settings = client.getClanSettings();
+		if (settings == null || settings.getName() == null) return false;
+		String name = settings.getName().trim();
+		ClanChannel channel = client.getClanChannel();
+		boolean chat = channel != null && channel.getName() != null && channel.getName().trim().equalsIgnoreCase(name);
+		return !name.equals(clanName) || chat != inClanChat;
 	}
 
 	void detect()
