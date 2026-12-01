@@ -43,6 +43,7 @@ final class TsgHubDrops
 	private final Supplier<TsgHubSidebarPanel> sidebar;
 	private final Recent<JsonObject> lootSources = new Recent<>();
 	private final Recent<String> countMessages = new Recent<>();
+	private final Recent<Integer> lootKeys = new Recent<>();
 	private final Map<String, BufferedImage> screenshots = new ConcurrentHashMap<>();
 
 	void onLoot(String source, List<String> items)
@@ -54,6 +55,11 @@ final class TsgHubDrops
 		items.forEach(names::add);
 		loot.add("items", names);
 		lootSources.add(client.getTickCount(), loot);
+	}
+
+	void onLootKey(int slot)
+	{
+		lootKeys.add(client.getTickCount(), slot);
 	}
 
 	void onChatMessage(ChatMessage event)
@@ -96,6 +102,7 @@ final class TsgHubDrops
 				row.addProperty("text", text);
 				return row;
 			}));
+			context.add("keys", lootKeys.since(since, slot -> obj("slot", slot)));
 			body.add("context", context);
 			post(body);
 		}, TsgHubRules.get().dropDelayMs, TimeUnit.MILLISECONDS));
@@ -125,20 +132,29 @@ final class TsgHubDrops
 		String id = TsgHubSignals.newId();
 		body.addProperty("id", id);
 		body.addProperty("screenshot", true);
+		grab(image -> screenshots.put(id, image));
+		pending.add(executor.schedule(() -> screenshots.remove(id), SCREENSHOT_KEEP_SECONDS, TimeUnit.SECONDS));
+	}
+
+	void grab(Consumer<BufferedImage> done)
+	{
 		drawManager.requestNextFrameListener(frame -> {
 			try
 			{
 				List<Rectangle> hidden = plugin.hidePrivateChat() ? TsgHubRedaction.privateAreas(client) : List.of();
-				screenshots.put(id, TsgHubRedaction.blackOut(opaque(frame), hidden, client.getCanvasWidth(), client.getCanvasHeight()));
+				done.accept(TsgHubRedaction.blackOut(opaque(frame), hidden, client.getCanvasWidth(), client.getCanvasHeight()));
 			}
-			catch (Exception e) { log.debug("TSG Hub drop screenshot not redacted", e); }
+			catch (Exception e) { log.debug("TSG Hub screenshot not redacted", e); }
 		});
-		pending.add(executor.schedule(() -> screenshots.remove(id), SCREENSHOT_KEEP_SECONDS, TimeUnit.SECONDS));
 	}
 
 	void sendScreenshot(String id, String token)
 	{
-		BufferedImage image = screenshots.remove(id);
+		upload(screenshots.remove(id), token);
+	}
+
+	void upload(BufferedImage image, String token)
+	{
 		if (image == null || !plugin.screenshotsEnabled() || executor.isShutdown()) return;
 		executor.execute(() -> {
 			try
