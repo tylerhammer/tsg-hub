@@ -99,6 +99,8 @@ public class DropsPanelTest
 		assertEquals("Bob has a funny feeling like they would have been followed: Butch at 1,047 kills from Vardorvis.",
 			TsgHubDrops.broadcast("<int_p1=2>Bob has a funny feeling like <switch,int_p1,he,she,they> would have been followed: <int_0=1047>Butch at <int_0:spacer> kills from Vardorvis."));
 		assertEquals("Bob received a drop: Bones ( coins).", TsgHubDrops.broadcast("Bob received a drop: Bones (<int_0:spacer> coins)."));
+		assertEquals("H3rmanGoring has defeated Lesnewgent and received (238,129 coins) worth of loot!",
+			TsgHubDrops.plain("<long_0=238129>H3rmanGoring has defeated Lesnewgent and received (<long_0:spacer> coins) worth of loot!"));
 		assertNull(TsgHubDrops.broadcast("Bob has reached combat level 100."));
 		assertNull(TsgHubDrops.broadcast(null));
 	}
