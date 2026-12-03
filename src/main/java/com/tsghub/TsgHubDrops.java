@@ -190,8 +190,8 @@ final class TsgHubDrops
 	}
 
 	// "<int_0=N>" sets a value and shows nothing, "<int_0:spacer>" or "<str_quest_name_0>" shows it, and
-	// "<switch,int_p1,his,her,their>" shows the option a value picks.
-	private static final Pattern TEMPLATE = Pattern.compile("<(?:((?:int|str)_\\w+)(?:=([^>]*)|:(\\w+))?|switch,(\\w+),([^>]*))>");
+	// "<switch,int_p1,his,her,their>" shows the option a value picks. PvP loot values use "long_0" the same way.
+	private static final Pattern TEMPLATE = Pattern.compile("<(?:((?:int|long|str)_\\w+)(?:=([^>]*)|:(\\w+))?|switch,(\\w+),([^>]*))>");
 
 	/**
 	 * Strips tags after filling in the game's broadcast templates, which it has used since the 2026-11-18 update:
