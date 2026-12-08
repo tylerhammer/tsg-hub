@@ -18,6 +18,7 @@ import net.runelite.api.*;
 import net.runelite.api.events.*;
 import net.runelite.api.gameval.*;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.client.Notifier;
 import net.runelite.client.audio.*;
 import net.runelite.client.callback.*;
 import net.runelite.client.chat.*;
@@ -71,6 +72,7 @@ public class TsgHubPlugin extends Plugin
 	@Inject private PluginManager pluginManager;
 	@Inject private InfoBoxManager infoBoxManager;
 	@Inject private SkillIconManager skillIconManager;
+	@Inject private Notifier notifier;
 	@Inject @Named("developerMode") private boolean developerMode;
 	@Getter private TsgHubSession session;
 	@Getter private TsgHubClan clan;
@@ -93,6 +95,7 @@ public class TsgHubPlugin extends Plugin
 	@Getter private TsgHubLootKeys lootKeys;
 	@Getter private TsgHubRecords records;
 	@Getter private TsgHubTilePacks tilePacks;
+	@Getter private TsgHubLfg lfg;
 	@Getter private TsgHubAnnouncements announcements;
 	@Getter private TsgHubNewsOverlay newsOverlay;
 	private TsgHubCoffer coffer;
@@ -165,6 +168,8 @@ public class TsgHubPlugin extends Plugin
 		poll(drops::autoRefresh, TsgHubDrops.REFRESH_SECONDS);
 		records = new TsgHubRecords(this, configManager, executor, this::api);
 		tilePacks = subscribe(overlay(new TsgHubTilePacks(this, client, this::api, gson)));
+		lfg = new TsgHubLfg(this, this::api, notifier);
+		every(lfg::tick, 30, 30);
 		tracker = subscribe(new TsgHubGameTracker(this, client, clientThread, itemManager, executor));
 		coffer = subscribe(new TsgHubCoffer(this, client, body -> tracker.report("coffer", "POST", "/v1/coffer", null, body)));
 		sales = subscribe(new TsgHubSales(this, client, itemManager));
