@@ -52,6 +52,7 @@ final class TsgHubRecordsView
 		shell.page.removeAll();
 		JsonArray clues = array(records, "clues");
 		JsonArray bosses = array(records, "bosses");
+		JsonArray dry = array(records, "dry");
 		String self = plugin.clan().playerName();
 		if (unavailable)
 		{
@@ -75,6 +76,8 @@ final class TsgHubRecordsView
 			for (JsonObject clue : objects(clues)) addCard(shell.page, clueCard(clue, self));
 			if (bosses.size() > 0) shell.page.add(listHeading("Bosses", clues.size() == 0, null));
 			for (JsonObject boss : objects(bosses)) addCard(shell.page, bossCard(boss, self));
+			if (dry.size() > 0) shell.page.add(listHeading("Dry streaks", false, null));
+			for (JsonObject raid : objects(dry)) addCard(shell.page, dryCard(raid, self));
 		}
 		shell.refreshPage();
 	}
@@ -88,6 +91,18 @@ final class TsgHubRecordsView
 		card.add(first == null ? caption("--") : label(str(first, "player") + "  " + count(first), ACCENT, smallFont()), BorderLayout.EAST);
 		if (leads(first, self)) highlightSelf(card);
 		fullTextTooltip(card, () -> standings("TOP " + top.size(), top, true, self));
+		return fitHeight(card);
+	}
+
+	private JPanel dryCard(JsonObject raid, String self)
+	{
+		JsonArray top = array(raid, "top");
+		JsonObject first = top.get(0).getAsJsonObject();
+		JPanel card = card();
+		card.add(title(TsgHubHiscores.named(str(raid, "name"), HiscoreSkillType.BOSS), str(raid, "name")), BorderLayout.CENTER);
+		card.add(label(str(first, "player") + "  " + count(first), ACCENT, smallFont()), BorderLayout.EAST);
+		if (leads(first, self)) highlightSelf(card);
+		fullTextTooltip(card, () -> standings("RAIDS SINCE A PURPLE", top, true, self));
 		return fitHeight(card);
 	}
 
@@ -125,7 +140,7 @@ final class TsgHubRecordsView
 
 	private static String count(JsonObject entry)
 	{
-		return TsgHubFormat.number(longValue(entry, "score", 0));
+		return TsgHubFormat.number(longValue(entry, "score", 0)) + (bool(entry, "atLeast") ? "+" : "");
 	}
 
 	static String standings(String heading, JsonArray rows, boolean first, String self)
