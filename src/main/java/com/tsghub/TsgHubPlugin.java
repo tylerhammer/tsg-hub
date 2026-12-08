@@ -92,6 +92,7 @@ public class TsgHubPlugin extends Plugin
 	@Getter private TsgHubDrops drops;
 	@Getter private TsgHubLootKeys lootKeys;
 	@Getter private TsgHubRecords records;
+	@Getter private TsgHubTilePacks tilePacks;
 	@Getter private TsgHubAnnouncements announcements;
 	@Getter private TsgHubNewsOverlay newsOverlay;
 	private TsgHubCoffer coffer;
@@ -163,6 +164,7 @@ public class TsgHubPlugin extends Plugin
 		drops = new TsgHubDrops(this, client, drawManager, executor, this::api, () -> sidebar);
 		poll(drops::autoRefresh, TsgHubDrops.REFRESH_SECONDS);
 		records = new TsgHubRecords(this, configManager, executor, this::api);
+		tilePacks = subscribe(overlay(new TsgHubTilePacks(this, client, this::api, gson)));
 		tracker = subscribe(new TsgHubGameTracker(this, client, clientThread, itemManager, executor));
 		coffer = subscribe(new TsgHubCoffer(this, client, body -> tracker.report("coffer", "POST", "/v1/coffer", null, body)));
 		sales = subscribe(new TsgHubSales(this, client, itemManager));
@@ -506,6 +508,7 @@ public class TsgHubPlugin extends Plugin
 			sessions.syncIdentity();
 			keys.check();
 			records.syncPbs();
+			tilePacks.load();
 		}
 		SwingUtilities.invokeLater(() -> {
 			if (!loggedIn) { sidebar.showLoggedOut(); return; }

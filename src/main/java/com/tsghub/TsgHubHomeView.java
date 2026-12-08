@@ -41,6 +41,7 @@ final class TsgHubHomeView
 			new Section("Members", icon("members", ACCENT, 16), () -> shell.membersView.showMembers(), () -> shell.membersView.membersSummary(), () -> shell.membersView.onlineCount() > 0),
 			new Section("Drops", icon("drops", ACCENT, 16), () -> shell.dropsView.showDrops(), () -> "", () -> false),
 			new Section("Records", icon("records", ACCENT, 16), () -> shell.recordsView.showRecords(), () -> "PBs, KC and clues", () -> false),
+			new Section("Tile packs", icon("tiles", ACCENT, 16), () -> shell.tilePacksView.showTilePacks(), () -> "Shared ground markers", () -> false),
 			new Section("News", icon("news", ACCENT, 16), () -> shell.newsView.showNews(), () -> shell.newsView.newsSummary(), () -> plugin.announcements().unreadCount() > 0));
 	}
 

@@ -37,6 +37,7 @@ Join a bingo team, climb the Skill of the Week leaderboard, find a raid party, a
 | 👥 **[Members](#members)** | Which clanmates are online, their world, area and what they're doing |
 | 💎 **[Drops](#drops)** | The clan's big drops, raid loot, pets and collection log items, so you can catch up |
 | 🏅 **[Records](#records)** | The clan's top kill counts and fastest PBs for every boss and raid, clue scroll counts and raid dry streaks |
+| 🧭 **[Tile packs](#tile-packs)** | Ground marker packs clanmates share, such as boss safespots, that you can turn on in game |
 | 📰 **[News](#news)** | Announcements from the admins, in the sidebar, your chatbox and on screen |
 | 📌 **[Split view](#split-view)** | Pin Members, Parties or Drops below the main view |
 | 🔗 **[Discord linking](#link-your-discord)** | Link your RuneScape account to the clan Discord |
@@ -169,6 +170,12 @@ The **Records** section shows, for every boss and raid, who in the clan has the 
 
 Kill and clue counts come from the official hiscores. The TSG Hub service looks clanmates up itself, about twice a day, so your client never fetches anyone's hiscores. PBs come from RuneLite's built-in **Chat Commands** plugin, which saves each one when you get it: with sharing on, TSG Hub sends your saved PBs when you log in and each new one as you set it. Only the overall time for a boss is shown, not team-size times. Records count clanmates who've used TSG Hub with sharing on in the last 60 days.
 
+## Tile packs
+
+The **Tile packs** section lists ground marker packs that clanmates have shared, such as safespots for a boss or where to stand in a raid room. Tick a pack to draw its tiles, colors and labels in the game; untick it to hide them. Each pack shows who added it, how many tiles it has, an optional note, and a **Guide** link if it has one. Search by pack name or member.
+
+To share your own, mark the tiles with RuneLite's **Ground Markers** plugin, right-click the world map orb and export them, then click **Add pack**, give it a name (and a note or guide link if you like), click **Paste tiles** and **Share**. Packs go live for the whole clan straight away, up to 500 tiles each. You can delete packs you added, and admins can delete any pack. Tile packs are drawn separately, so they never change your own Ground Markers.
+
 ## News
 
 The **News** section lists announcements from the clan admins, pinned ones first. A pin marks pinned posts, a green dot marks ones you haven't read, and the **News** row on the home screen shows how many are new. Each new announcement appears in your chatbox once, when you log in or when it's posted. Links in an announcement show the full address and ask before opening in your browser. Turn that off with **Clan announcements** under **Chat** in the plugin settings.
@@ -225,6 +232,7 @@ Once you opt in, it sends the following to the TSG Hub service:
 - With **Share location and activity** on, your area name, current activity and world map position (except inside instances)
 - With **Share drop screenshots** on, a screenshot of your game when you get a drop the clan Discord announces (such as a pet or raid unique), posted with the announcement. The plugin takes one for each of your own drop broadcasts and sends it only if the service asks for it; the rest are discarded after 30 seconds. Private messages are blacked out of it while **Hide private messages** is on (the default)
 - All clan and personal broadcast messages
+- Tile packs you share: their name, note, guide link and tiles, with your display name
 - How often you use each plugin feature, such as opening a sidebar page, clicking a header button, peeking a tile on the bingo overlay or skipping a tile reveal, and which on/off settings you have on, about every 5 minutes with your RuneLite account hash. The service keeps only monthly totals per feature (how many uses, and how many members), so admins can see what the clan relies on before removing anything. It doesn't record which member used what
 - When you open the Clan Coffer, its coin total, and each change while it stays open: deposit or withdrawal, the balance before and after, and whether a coffer chat message showed you made it. Only clan admins can see this, on the admin site. The plugin doesn't show it
 
