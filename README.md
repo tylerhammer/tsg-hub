@@ -36,7 +36,7 @@ Join a bingo team, climb the Skill of the Week leaderboard, find a raid party, a
 | ⚔️ **[Clan parties](#clan-parties)** | Raids, bossing and skilling. One-click join, no passphrase, live health, prayer, gear, inventory and skills |
 | 👥 **[Members](#members)** | Which clanmates are online, their world, area and what they're doing |
 | 💎 **[Drops](#drops)** | The clan's big drops, raid loot, pets and collection log items, so you can catch up |
-| 🏅 **[Records](#records)** | The clan's top kill counts and fastest PBs for every boss and raid, plus clue scroll counts |
+| 🏅 **[Records](#records)** | The clan's top kill counts and fastest PBs for every boss and raid, clue scroll counts and raid dry streaks |
 | 📰 **[News](#news)** | Announcements from the admins, in the sidebar, your chatbox and on screen |
 | 📌 **[Split view](#split-view)** | Pin Members, Parties or Drops below the main view |
 | 🔗 **[Discord linking](#link-your-discord)** | Link your RuneScape account to the clan Discord |
@@ -164,6 +164,8 @@ The biggest drops (pets, raid uniques, and drops over 25M or spooned) are also p
 ## Records
 
 The **Records** section shows, for every boss and raid, who in the clan has the most kills and the fastest personal best, plus who has completed the most clue scrolls of each tier. Hover a row for the top three (top five for clues). Rows you lead are highlighted.
+
+**Dry streaks** shows, for each raid, the clanmates who've gone the most completions without a purple. Counting starts when TSG Hub first sees your raid count, from your own kill count messages or the hiscores, so a `+` means the streak began before tracking did. When a purple ends a streak of 10 or more, its row in **Drops** gets a tag such as `143 dry`, and the clan Discord post says so.
 
 Kill and clue counts come from the official hiscores. The TSG Hub service looks clanmates up itself, about twice a day, so your client never fetches anyone's hiscores. PBs come from RuneLite's built-in **Chat Commands** plugin, which saves each one when you get it: with sharing on, TSG Hub sends your saved PBs when you log in and each new one as you set it. Only the overall time for a boss is shown, not team-size times. Records count clanmates who've used TSG Hub with sharing on in the last 60 days.
 
