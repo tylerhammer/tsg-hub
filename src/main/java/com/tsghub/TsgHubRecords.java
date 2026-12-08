@@ -77,7 +77,8 @@ final class TsgHubRecords
 	{
 		if (!plugin.clan().isHubClan() || !plugin.sharingEnabled() || executor.isShutdown()) return;
 		plugin.sidebarBusy(true);
-		api.get().call("GET", "/v1/records?clanName=" + TsgHubApi.encode(plugin.clan().name()), null, null).whenCompleteAsync((response, error) -> {
+		String hash = plugin.clan().accountHash();
+		api.get().call("GET", "/v1/records?clanName=" + TsgHubApi.encode(plugin.clan().name()) + (hash.isEmpty() ? "" : "&accountHash=" + hash), null, null).whenCompleteAsync((response, error) -> {
 			try
 			{
 				JsonObject records = TsgHubApi.result(response, error);

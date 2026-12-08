@@ -125,7 +125,7 @@ final class TsgHubKeys
 		plugin.discordLinkChanged();
 	}
 
-	private String configured()
+	String configured()
 	{
 		String key = config.hubKey();
 		return key == null ? "" : key.trim();

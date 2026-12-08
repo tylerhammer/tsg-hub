@@ -98,6 +98,7 @@ public class TsgHubPlugin extends Plugin
 	private TsgHubCoffer coffer;
 	private TsgHubSales sales;
 	private TsgHubTrades trades;
+	private TsgHubClanSync clanSync;
 	private NavigationButton navigationButton;
 	private ScheduledExecutorService executor;
 	private final List<ScheduledFuture<?>> tasks = new ArrayList<>();
@@ -169,6 +170,7 @@ public class TsgHubPlugin extends Plugin
 		sales = subscribe(new TsgHubSales(this, client, itemManager));
 		lootKeys = subscribe(new TsgHubLootKeys(this, client, itemManager));
 		trades = subscribe(new TsgHubTrades(this, client));
+		clanSync = subscribe(new TsgHubClanSync(this, client, keys::configured));
 		defence = subscribe(new TsgHubDefence(this, client, clientThread, partyService, wsClient, pluginManager, infoBoxManager, overlayManager, skillIconManager, config, gson, chat::defenceSpec));
 		defence.start();
 		teamColors = subscribe(new TsgHubTeamColors(config, () -> ui(s -> s.membersView.refreshIfShown())));
@@ -369,6 +371,7 @@ public class TsgHubPlugin extends Plugin
 		clan.reset();
 		sidebarRouted = false;
 		keys.loggedOut();
+		clanSync.reset();
 		liveSync.syncNow();
 		if (signals != null) signals.clear();
 		if (records != null) records.reset();
@@ -442,6 +445,7 @@ public class TsgHubPlugin extends Plugin
 		if ("hubKey".equals(event.getKey()))
 		{
 			keys.keyChanged();
+			clanSync.reset();
 			discordLinkChanged();
 			return;
 		}
