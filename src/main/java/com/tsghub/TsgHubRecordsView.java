@@ -98,9 +98,19 @@ final class TsgHubRecordsView
 	{
 		JsonArray top = array(raid, "top");
 		JsonObject first = top.get(0).getAsJsonObject();
+		JsonObject you = raid.has("you") && raid.get("you").isJsonObject() ? raid.getAsJsonObject("you") : null;
+		JPanel lines = stack();
+		lines.add(title(TsgHubHiscores.named(str(raid, "name"), HiscoreSkillType.BOSS), str(raid, "name")));
+		lines.add(leader(first, count(first) + " dry"));
+		if (you != null)
+		{
+			JPanel mine = leader(obj("player", "You"), count(you) + " dry");
+			mine.setOpaque(true);
+			highlightSelf(mine);
+			lines.add(mine);
+		}
 		JPanel card = card();
-		card.add(title(TsgHubHiscores.named(str(raid, "name"), HiscoreSkillType.BOSS), str(raid, "name")), BorderLayout.CENTER);
-		card.add(label(str(first, "player") + "  " + count(first), ACCENT, smallFont()), BorderLayout.EAST);
+		card.add(fillWidth(lines), BorderLayout.CENTER);
 		if (leads(first, self)) highlightSelf(card);
 		fullTextTooltip(card, () -> standings("RAIDS SINCE A PURPLE", top, true, self));
 		return fitHeight(card);

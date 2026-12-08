@@ -165,7 +165,7 @@ The biggest drops (pets, raid uniques, and drops over 25M or spooned) are also p
 
 The **Records** section shows, for every boss and raid, who in the clan has the most kills and the fastest personal best, plus who has completed the most clue scrolls of each tier. Hover a row for the top three (top five for clues). Rows you lead are highlighted.
 
-**Dry streaks** shows, for each raid, the clanmates who've gone the most completions without a purple. Counting starts when TSG Hub first sees your raid count, from your own kill count messages or the hiscores, so a `+` means the streak began before tracking did. When a purple ends a streak of 10 or more, its row in **Drops** gets a tag such as `143 dry`, and the clan Discord post says so.
+**Dry streaks** shows, for each raid, the clanmates who've gone the most completions without a purple, and a highlighted **You** line with your own current streak. Counting starts when TSG Hub first sees your raid count, from your own kill count messages or the hiscores, so a `+` means the streak began before tracking did. When a purple ends a streak, its row in **Drops** gets a tag such as `143 dry`, and the clan Discord post says so.
 
 Kill and clue counts come from the official hiscores. The TSG Hub service looks clanmates up itself, about twice a day, so your client never fetches anyone's hiscores. PBs come from RuneLite's built-in **Chat Commands** plugin, which saves each one when you get it: with sharing on, TSG Hub sends your saved PBs when you log in and each new one as you set it. Only the overall time for a boss is shown, not team-size times. Records count clanmates who've used TSG Hub with sharing on in the last 60 days.
 
@@ -217,6 +217,7 @@ Once you opt in, it sends the following to the TSG Hub service:
 - Loot you receive while a bingo event you've joined is active, so admins can reconcile a task from earlier drops if its item list changes
 - Your boss kill count messages and the loot you receive, even outside events, so the clan Discord can post a summary of each boss session. The service keeps only the running session, not a history
 - Your personal bests saved by RuneLite's Chat Commands plugin, when you log in and as you set new ones, for the clan records
+- Your RuneLite account hash when you open Records, so it can show your own raid dry streaks
 - Your skill XP totals as they change, even outside events. The service keeps the XP you gain per skill per day for a year, for clan XP leaderboards
 - Whether you're currently in the clan chat channel and your world, so teammates' completion alerts reach you and clanmates see you as online
 - Your computer's time zone (such as `Australia/Sydney`), so clanmates can see your local time. The service keeps your last one, and admins see it on the admin site
