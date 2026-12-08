@@ -82,7 +82,7 @@ final class TsgHubLiveSync
 		}, eventId -> {
 			if (isActiveEvent(eventId)) plugin.sessions().pollNotifications();
 		}));
-		topics.put("lfg", new Topic((data, eventId) -> plugin.lfg().apply(array(data, "listings")), eventId -> plugin.lfg().load()));
+		topics.put("lfg", new Topic((data, eventId) -> plugin.lfg().apply(data), eventId -> plugin.lfg().load()));
 		topics.put("event", new Topic(this::eventSnapshot, this::eventChanged));
 	}
 
