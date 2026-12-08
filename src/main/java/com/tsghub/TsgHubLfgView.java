@@ -55,7 +55,7 @@ final class TsgHubLfgView
 	String summary()
 	{
 		JsonArray all = plugin.lfg().listings();
-		return all == null || all.size() == 0 ? "Plan group content" : all.size() + " open";
+		return all == null || all.size() == 0 ? "" : all.size() + " open";
 	}
 
 	boolean back()
