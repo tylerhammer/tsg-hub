@@ -7,7 +7,7 @@ import lombok.*;
 // the login and clan chat lines instead of among them.
 final class TsgHubChatQueue
 {
-	static final String DEFAULT_TAG = "TSG Hub";
+	static final String DEFAULT_TAG = "TSGaming";
 	static final int DELAY_TICKS = 5;
 	static final int MAX_PENDING = 10;
 	static final int MAX_TAG = 24;

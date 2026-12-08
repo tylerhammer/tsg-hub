@@ -82,6 +82,7 @@ final class TsgHubLiveSync
 		}, eventId -> {
 			if (isActiveEvent(eventId)) plugin.sessions().pollNotifications();
 		}));
+		topics.put("lfg", new Topic((data, eventId) -> plugin.lfg().apply(data), eventId -> plugin.lfg().load()));
 		topics.put("event", new Topic(this::eventSnapshot, this::eventChanged));
 	}
 
@@ -147,6 +148,7 @@ final class TsgHubLiveSync
 		watched.add("events");
 		watched.add("announcements");
 		watched.add("notifications");
+		watched.add("lfg");
 		if (sidebar == null) return watched;
 		TsgHubMemberMap memberMap = plugin.memberMap();
 		if (memberMap != null && memberMap.isOpen()) watched.add("positions");

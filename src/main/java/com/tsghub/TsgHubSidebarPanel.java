@@ -21,7 +21,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 	enum View
 	{
 		LOGGED_OUT, NOT_IN_CLAN, SHARING_OFF, HOME, EVENTS("Events", null), PREVIEW, SIGNUP, BOARD, COMPETITION_PREVIEW, COMPETITION, DROP_PARTY,
-		GROUPS("Parties", "party"), MEMBERS("Members", "members"), LOOKUP, DROPS("Drops", "drops"), NEWS("Home", null), RECORDS("Home", null), TILEPACKS("Home", null);
+		GROUPS("Parties", "party"), MEMBERS("Members", "members"), LOOKUP, DROPS("Drops", "drops"), NEWS("Home", null), RECORDS("Home", null), TILEPACKS("Home", null), LFG("Home", null);
 
 		private final String back;
 		final String pin;
@@ -67,6 +67,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 	final TsgHubNewsView newsView;
 	final TsgHubRecordsView recordsView;
 	final TsgHubTilePacksView tilePacksView;
+	final TsgHubLfgView lfgView;
 	final TsgHubEventsView eventsView;
 	final TsgHubCompetitionView competitionView;
 	final TsgHubPartiesView partiesView;
@@ -120,6 +121,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 		newsView = new TsgHubNewsView(plugin, this);
 		recordsView = new TsgHubRecordsView(plugin, this);
 		tilePacksView = new TsgHubTilePacksView(plugin, this);
+		lfgView = new TsgHubLfgView(plugin, this);
 		eventsView = new TsgHubEventsView(plugin, this);
 		competitionView = new TsgHubCompetitionView(plugin, this);
 		partiesView = new TsgHubPartiesView(plugin, this);
@@ -155,6 +157,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 				partiesView.renderGroups();
 				return;
 			}
+			if (view == View.LFG && lfgView.back()) return;
 			if (view == View.LOOKUP)
 			{
 				reopen(lookupView.lookupReturn);
@@ -197,6 +200,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 			else if (view == View.DROPS) plugin.drops().load(false);
 			else if (view == View.RECORDS) plugin.records().load();
 			else if (view == View.TILEPACKS) plugin.tilePacks().load();
+			else if (view == View.LFG) plugin.lfg().load();
 			else if (view == View.BOARD || view == View.SIGNUP) plugin.sessions().refreshBoard();
 			else if (view == View.COMPETITION && competitionView.competitionEvent != null) plugin.sessions().openCompetition(str(competitionView.competitionEvent, "id"));
 			else plugin.sessions().loadClanEvents();

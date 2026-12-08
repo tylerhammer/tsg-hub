@@ -106,8 +106,15 @@ final class TsgHubGroups implements GroupTracker.Listener
 
 	void create()
 	{
+		create("", null);
+	}
+
+	void create(String title, BiConsumer<String, String> started)
+	{
 		if (!plugin.canUseHub()) { plugin.ui(s -> s.partiesView.groupActionFailed("Log in to a " + plugin.clan().hubName() + " character first.")); return; }
-		enter("POST", "/v1/groups", identity(), true);
+		JsonObject body = identity();
+		if (!title.isEmpty()) body.addProperty("activity", title);
+		enter("POST", "/v1/groups", body, true, started);
 	}
 
 	void setTitle(String title)
@@ -190,10 +197,10 @@ final class TsgHubGroups implements GroupTracker.Listener
 	void join(String groupId)
 	{
 		if (!plugin.canUseHub()) { plugin.ui(s -> s.partiesView.groupActionFailed("Log in to a " + plugin.clan().hubName() + " character first.")); return; }
-		enter("POST", "/v1/groups/" + groupId + "/join", identity(), false);
+		enter("POST", "/v1/groups/" + groupId + "/join", identity(), false, null);
 	}
 
-	private void enter(String method, String path, JsonObject payload, boolean created)
+	private void enter(String method, String path, JsonObject payload, boolean created, BiConsumer<String, String> started)
 	{
 		String previousToken = plugin.session().get(GROUP_TOKEN);
 		plugin.api().call(method, path, null, payload, result -> {
@@ -207,6 +214,7 @@ final class TsgHubGroups implements GroupTracker.Listener
 			partyService.changeParty(passphrase);
 			status(created ? "Started a party." : "Joined " + partyTitle(joined) + ".", Tone.SUCCESS);
 			plugin.ui(s -> s.partiesView.showGroup(joined));
+			if (started != null) started.accept(str(joined, "id"), passphrase);
 			refreshUnlessLive();
 		}, this::failed);
 	}
