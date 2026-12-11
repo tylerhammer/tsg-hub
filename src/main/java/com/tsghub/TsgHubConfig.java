@@ -33,22 +33,22 @@ public interface TsgHubConfig extends Config
 	@ConfigSection(name = "Discord", description = "Link your Discord account and unlock the admin site.", position = 20)
 	String discordSection = "admin";
 
-	@ConfigItem(keyName = "dataSharingOptIn", position = 0, section = sharingSection, name = "Share game and clan progress", description = WRAP + "Opt in to send the TSG Hub service your RuneScape name, clan and rank, PvM progress, event loot, claims, raid, boss and minigame completions (with nearby clanmates' names), clan chat presence and world, clan drop, pet and collection log broadcasts, and anonymous counts of which plugin features you use.<br><br>No other game chat is sent." + END)
+	@ConfigItem(keyName = "dataSharingOptIn", position = 0, section = sharingSection, name = "Share game and clan progress", description = WRAP + "Send the TSG Hub service your RuneScape name, clan and rank, PvM progress, event loot, claims, raid, boss and minigame completions (with nearby clanmates' names), clan chat presence and world, clan drop, pet and collection log broadcasts, and anonymous counts of which plugin features you use.<br><br>No other game chat is sent." + END)
 	default boolean dataSharingOptIn()
 	{
-		return false;
+		return true;
 	}
 
 	@ConfigItem(keyName = "shareLocation", position = 1, section = sharingSection, name = "Share location and activity", description = WRAP + "Show clanmates your area, activity and world map position. Your position isn't shared in instances.<br><br>When off, clanmates only see that you're online and your world." + END)
 	default boolean shareLocation()
 	{
-		return false;
+		return true;
 	}
 
 	@ConfigItem(keyName = "shareDropScreenshots", position = 2, section = sharingSection, name = "Share drop screenshots", description = WRAP + "Screenshot drops the clan Discord announces, like pets and raid uniques, and your PvP kills and opened loot keys, to post with the announcement. Screenshots the server doesn't ask for never leave your computer." + END)
 	default boolean shareDropScreenshots()
 	{
-		return false;
+		return true;
 	}
 
 	@ConfigItem(keyName = "hideScreenshotPms", position = 3, section = sharingSection, name = "Hide private messages", description = WRAP + "Black out private messages and login notices in drop, PvP and loot key screenshots." + END)
