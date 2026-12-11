@@ -213,9 +213,9 @@ Your in-game clan rank doesn't grant admin access. Owners and Deputy Owners keep
 
 ## Privacy
 
-TSG Hub is **opt-in**. Until you click **Enable sharing** (or turn on **Share game and clan progress** in the plugin settings), it sends nothing.
+Sharing is on by default. Turn off **Share game and clan progress** in the plugin settings and it sends nothing.
 
-Once you opt in, it sends the following to the TSG Hub service:
+While it's on, it sends the following to the TSG Hub service:
 
 - Your RuneScape display name, and the clan name and rank your client detects
 - If you've set a hub key, the key with your display name and RuneLite account hash when the plugin checks it, to link your Discord account to this character and follow name changes
@@ -229,8 +229,8 @@ Once you opt in, it sends the following to the TSG Hub service:
 - Whether you're currently in the clan chat channel and your world, so teammates' completion alerts reach you and clanmates see you as online
 - If you're ranked Administrator or above in the clan and have a hub key, the clan member list (names, ranks, titles and join dates) when you log in and whenever it changes, at most once a minute, so the admin site's roster and Discord ranks stay current
 - Your computer's time zone (such as `Australia/Sydney`), so clanmates can see your local time. The service keeps your last one, and admins see it on the admin site
-- With **Share location and activity** on, your area name, current activity and world map position (except inside instances)
-- With **Share drop screenshots** on, a screenshot of your game when you get a drop the clan Discord announces (such as a pet or raid unique), posted with the announcement. The plugin takes one for each of your own drop broadcasts and sends it only if the service asks for it; the rest are discarded after 30 seconds. Private messages are blacked out of it while **Hide private messages** is on (the default)
+- With **Share location and activity** on (the default), your area name, current activity and world map position (except inside instances)
+- With **Share drop screenshots** on (the default), a screenshot of your game when you get a drop the clan Discord announces (such as a pet or raid unique), posted with the announcement. The plugin takes one for each of your own drop broadcasts and sends it only if the service asks for it; the rest are discarded after 30 seconds. Private messages are blacked out of it while **Hide private messages** is on (the default)
 - All clan and personal broadcast messages
 - Tile packs you share: their name, note, guide link and tiles, with your display name
 - How often you use each plugin feature, such as opening a sidebar page, clicking a header button, peeking a tile on the bingo overlay or skipping a tile reveal, and which on/off settings you have on, about every 5 minutes with your RuneLite account hash. The service keeps only monthly totals per feature (how many uses, and how many members), so admins can see what the clan relies on before removing anything. It doesn't record which member used what
