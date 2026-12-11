@@ -49,6 +49,10 @@ final class TsgHubLiveSync
 			String text = str(m, "text");
 			if (!text.isEmpty()) plugin.chat().message(str(m, "tag"), text);
 		});
+		handlers.put("death", m -> {
+			String text = str(m, "text");
+			if (!text.isEmpty()) plugin.chat().clanDeath(str(m, "tag"), text);
+		});
 		handlers.put("ack", m -> plugin.outbox().acked(str(m, "id")));
 		handlers.put("subscribed", m -> plugin.outbox().resendSignals());
 		handlers.put("xp.request", when("skills", skills -> plugin.tracker().reportXp(skills)));

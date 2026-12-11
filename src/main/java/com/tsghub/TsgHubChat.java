@@ -111,6 +111,11 @@ final class TsgHubChat
 		clan(tag, new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append(Text.escapeJagex(text)));
 	}
 
+	void clanDeath(String tag, String text)
+	{
+		if (config.clanDeaths()) clan(tag, new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append(Text.escapeJagex(text)));
+	}
+
 	void splitNotice(String text)
 	{
 		local(new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append(Text.escapeJagex(text)));

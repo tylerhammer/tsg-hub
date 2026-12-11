@@ -127,7 +127,7 @@ final class TsgHubDrops
 		body.addProperty("plane", at.getPlane());
 	}
 
-	private void capture(JsonObject body)
+	void capture(JsonObject body)
 	{
 		String id = TsgHubSignals.newId();
 		body.addProperty("id", id);

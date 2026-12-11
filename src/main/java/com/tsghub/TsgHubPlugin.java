@@ -174,6 +174,7 @@ public class TsgHubPlugin extends Plugin
 		coffer = subscribe(new TsgHubCoffer(this, client, body -> tracker.report("coffer", "POST", "/v1/coffer", null, body)));
 		sales = subscribe(new TsgHubSales(this, client, itemManager));
 		lootKeys = subscribe(new TsgHubLootKeys(this, client, itemManager));
+		subscribe(new TsgHubDeaths(this, client));
 		trades = subscribe(new TsgHubTrades(this, client));
 		clanSync = subscribe(new TsgHubClanSync(this, client, keys::configured));
 		defence = subscribe(new TsgHubDefence(this, client, clientThread, partyService, wsClient, pluginManager, infoBoxManager, overlayManager, skillIconManager, config, gson, chat::defenceSpec));
@@ -312,6 +313,7 @@ public class TsgHubPlugin extends Plugin
 	boolean live() { return liveSync != null && liveSync.live(); }
 	boolean sharingEnabled() { return config.dataSharingOptIn(); }
 	boolean screenshotsEnabled() { return config.dataSharingOptIn() && config.shareDropScreenshots(); }
+	boolean deathSharingEnabled() { return config.shareDeaths() && sharingInClan(); }
 	boolean hidePrivateChat() { return config.hideScreenshotPms(); }
 	boolean locationSharingEnabled() { return config.dataSharingOptIn() && config.shareLocation(); }
 	CompletableFuture<HiscoreResult> lookupHiscores(String name, int accountType) { return hiscoreClient.lookupAsync(name, TsgHubHiscores.endpoint(accountType)); }
