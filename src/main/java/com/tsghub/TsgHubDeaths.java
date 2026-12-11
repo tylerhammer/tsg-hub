@@ -34,7 +34,7 @@ final class TsgHubDeaths
 	public void onActorDeath(ActorDeath event)
 	{
 		Player self = client.getLocalPlayer();
-		if (self == null || event.getActor() != self || !plugin.deathSharingEnabled()) return;
+		if (self == null || event.getActor() != self || !plugin.sharingInClan()) return;
 		long hash = client.getAccountHash();
 		String name = plugin.clan().playerName();
 		if (hash == -1 || name.isEmpty()) return;

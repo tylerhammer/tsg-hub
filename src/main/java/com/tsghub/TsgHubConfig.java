@@ -57,12 +57,6 @@ public interface TsgHubConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "shareDeaths", position = 4, section = sharingSection, name = "Share deaths", description = WRAP + "Tell the clan when you die: what killed you and where. Clanmates see it in their chatbox and the clan Discord may post it, with a screenshot when drop screenshots are on." + END)
-	default boolean shareDeaths()
-	{
-		return true;
-	}
-
 	@ConfigItem(keyName = "bingoReveal", position = 0, section = bingoSection, name = "Tile reveal animation", description = WRAP + "When you complete a bingo tile, show your board in the middle of the screen and daub the tile with a bingo dauber, with a BINGO! stamp when it finishes a line. Never plays in the Wilderness or PvP areas. Click the board to skip it." + END)
 	default boolean bingoReveal()
 	{
@@ -108,12 +102,6 @@ public interface TsgHubConfig extends Config
 
 	@ConfigItem(keyName = "newsOverlay", position = 4, section = chatSection, name = "Announcements on screen", description = WRAP + "Show new admin announcements in a card over the game until you dismiss them." + END)
 	default boolean newsOverlay()
-	{
-		return true;
-	}
-
-	@ConfigItem(keyName = "clanDeaths", position = 5, section = chatSection, name = "Clanmate deaths", description = WRAP + "Show in your chatbox when a clanmate dies, with what killed them and where." + END)
-	default boolean clanDeaths()
 	{
 		return true;
 	}
