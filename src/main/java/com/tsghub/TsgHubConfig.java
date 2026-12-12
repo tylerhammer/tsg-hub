@@ -45,14 +45,20 @@ public interface TsgHubConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "shareDropScreenshots", position = 2, section = sharingSection, name = "Share drop screenshots", description = WRAP + "Screenshot drops the clan Discord announces, like pets and raid uniques, and your PvP kills and opened loot keys, to post with the announcement. Screenshots the server doesn't ask for never leave your computer." + END)
+	@ConfigItem(keyName = "shareDropScreenshots", position = 2, section = sharingSection, name = "Share drop screenshots", description = WRAP + "Screenshot drops the clan Discord announces, like pets and raid uniques, and your PvP kills, opened loot keys and deaths, to post with the announcement. Screenshots the server doesn't ask for never leave your computer." + END)
 	default boolean shareDropScreenshots()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "hideScreenshotPms", position = 3, section = sharingSection, name = "Hide private messages", description = WRAP + "Black out private messages and login notices in drop, PvP and loot key screenshots." + END)
+	@ConfigItem(keyName = "hideScreenshotPms", position = 3, section = sharingSection, name = "Hide private messages", description = WRAP + "Black out private messages and login notices in drop, PvP, loot key and death screenshots." + END)
 	default boolean hideScreenshotPms()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "broadcastDeaths", position = 4, section = sharingSection, name = "Broadcast deaths", description = WRAP + "Tell the clan when you die: what killed you and where. Clanmates see it in their chatbox and the clan Discord may post it, with a screenshot when drop screenshots are on." + END)
+	default boolean broadcastDeaths()
 	{
 		return true;
 	}
