@@ -153,7 +153,7 @@ final class TsgHubChat
 		mapNoticeChecked = true;
 		if (config.mapNoticeShown()) return;
 		configManager.setConfiguration("tsghub", "mapNoticeShown", true);
-		if (plugin.locationSharingEnabled()) local(new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append("Your position now shows on clanmates' world maps. Turn off Share location and activity to stop."));
+		if (plugin.sharingEnabled()) local(new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append("Your position now shows on clanmates' world maps. Turn off Share game and clan progress to stop."));
 	}
 
 	private void local(ChatMessageBuilder body)

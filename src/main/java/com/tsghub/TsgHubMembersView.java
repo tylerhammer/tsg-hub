@@ -125,8 +125,7 @@ final class TsgHubMembersView
 			}
 		}
 		membersPage.add(gap(GAP_M));
-		membersPage.add(hint(plugin.locationSharingEnabled() ? "Leave clan chat to hide yourself."
-			: "You show as Online. Turn on location sharing in settings to show what you're doing."));
+		membersPage.add(hint("Leave clan chat to hide yourself."));
 		refresh(membersPage);
 	}
 
