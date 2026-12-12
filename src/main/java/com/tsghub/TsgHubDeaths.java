@@ -53,7 +53,7 @@ final class TsgHubDeaths
 		}
 		LocalPoint local = self.getLocalLocation();
 		AreaNames.Area area = local == null ? null : AreaNames.at(WorldPoint.fromLocalInstance(client, local));
-		if (plugin.locationSharingEnabled())
+		if (plugin.sharingEnabled())
 		{
 			body.addProperty("world", client.getWorld());
 			if (area != null) body.addProperty("area", area.name);

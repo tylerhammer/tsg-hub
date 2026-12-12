@@ -33,31 +33,25 @@ public interface TsgHubConfig extends Config
 	@ConfigSection(name = "Discord", description = "Link your Discord account and unlock the admin site.", position = 20)
 	String discordSection = "admin";
 
-	@ConfigItem(keyName = "dataSharingOptIn", position = 0, section = sharingSection, name = "Share game and clan progress", description = WRAP + "Send the TSG Hub service your RuneScape name, clan and rank, PvM progress, event loot, claims, raid, boss and minigame completions (with nearby clanmates' names), clan chat presence and world, clan drop, pet and collection log broadcasts, and anonymous counts of which plugin features you use.<br><br>No other game chat is sent." + END)
+	@ConfigItem(keyName = "dataSharingOptIn", position = 0, section = sharingSection, name = "Share game and clan progress", description = WRAP + "Send the TSG Hub service your RuneScape name, clan and rank, PvM progress, event loot, claims, raid, boss and minigame completions (with nearby clanmates' names), clan chat presence, world, area, activity and world map position (not in instances), clan drop, pet and collection log broadcasts, and anonymous counts of which plugin features you use.<br><br>No other game chat is sent." + END)
 	default boolean dataSharingOptIn()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "shareLocation", position = 1, section = sharingSection, name = "Share location and activity", description = WRAP + "Show clanmates your area, activity and world map position. Your position isn't shared in instances.<br><br>When off, clanmates only see that you're online and your world." + END)
-	default boolean shareLocation()
-	{
-		return true;
-	}
-
-	@ConfigItem(keyName = "shareDropScreenshots", position = 2, section = sharingSection, name = "Share drop screenshots", description = WRAP + "Screenshot drops the clan Discord announces, like pets and raid uniques, and your PvP kills, opened loot keys and deaths, to post with the announcement. Screenshots the server doesn't ask for never leave your computer." + END)
+	@ConfigItem(keyName = "shareDropScreenshots", position = 1, section = sharingSection, name = "Share drop screenshots", description = WRAP + "Screenshot drops the clan Discord announces, like pets and raid uniques, and your PvP kills, opened loot keys and deaths, to post with the announcement. Screenshots the server doesn't ask for never leave your computer." + END)
 	default boolean shareDropScreenshots()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "hideScreenshotPms", position = 3, section = sharingSection, name = "Hide private messages", description = WRAP + "Black out private messages and login notices in drop, PvP, loot key and death screenshots." + END)
+	@ConfigItem(keyName = "hideScreenshotPms", position = 2, section = sharingSection, name = "Hide private messages", description = WRAP + "Black out private messages and login notices in drop, PvP, loot key and death screenshots." + END)
 	default boolean hideScreenshotPms()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "broadcastDeaths", position = 4, section = sharingSection, name = "Broadcast deaths", description = WRAP + "Tell the clan when you die: what killed you and where. Clanmates see it in their chatbox and the clan Discord may post it, with a screenshot when drop screenshots are on." + END)
+	@ConfigItem(keyName = "broadcastDeaths", position = 3, section = sharingSection, name = "Broadcast deaths", description = WRAP + "Tell the clan when you die: what killed you and where. Clanmates see it in their chatbox and the clan Discord may post it, with a screenshot when drop screenshots are on." + END)
 	default boolean broadcastDeaths()
 	{
 		return true;

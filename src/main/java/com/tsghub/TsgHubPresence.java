@@ -341,7 +341,7 @@ final class TsgHubPresence
 		long hash = client.getAccountHash();
 		String name = plugin.clan().playerName();
 		if (player == null || player.getLocalLocation() == null || hash == -1 || name.isEmpty()) return null;
-		boolean detailed = plugin.locationSharingEnabled();
+		boolean detailed = plugin.sharingEnabled();
 		AreaNames.Area area = this.area;
 		JsonObject payload = obj("clanName", plugin.clan().name(), "displayName", name, "accountHash", Long.toString(hash), "world", client.getWorld(),
 			"version", TsgHubVersion.VERSION, "accountType", client.getVarbitValue(VarbitID.IRONMAN), "timeZone", ZoneId.systemDefault().getId());
@@ -373,7 +373,7 @@ final class TsgHubPresence
 
 	private AreaNames.Area locate()
 	{
-		if (!plugin.locationSharingEnabled() || client.getGameState() != GameState.LOGGED_IN) return null;
+		if (!plugin.sharingEnabled() || client.getGameState() != GameState.LOGGED_IN) return null;
 		Player player = client.getLocalPlayer();
 		if (player == null || player.getLocalLocation() == null) return null;
 		return AreaNames.at(WorldPoint.fromLocalInstance(client, player.getLocalLocation()));
@@ -381,7 +381,7 @@ final class TsgHubPresence
 
 	private void trackOpponents()
 	{
-		if (!plugin.locationSharingEnabled() || client.getGameState() != GameState.LOGGED_IN) return;
+		if (!plugin.sharingEnabled() || client.getGameState() != GameState.LOGGED_IN) return;
 		Player player = client.getLocalPlayer();
 		if (player == null) return;
 		long now = System.currentTimeMillis();

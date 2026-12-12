@@ -120,7 +120,7 @@ final class TsgHubDrops
 		body.addProperty("world", client.getWorld());
 		Player player = client.getLocalPlayer();
 		WorldView view = player == null ? null : player.getWorldView();
-		if (!plugin.locationSharingEnabled() || view == null || !view.isTopLevel() || view.isInstance()) return;
+		if (!plugin.sharingEnabled() || view == null || !view.isTopLevel() || view.isInstance()) return;
 		WorldPoint at = player.getWorldLocation();
 		body.addProperty("x", at.getX());
 		body.addProperty("y", at.getY());

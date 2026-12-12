@@ -89,7 +89,6 @@ final class TsgHubUsage
 	static List<String> enabledSettings(TsgHubConfig config)
 	{
 		List<String> on = new ArrayList<>();
-		add(on, "shareLocation", config.shareLocation());
 		add(on, "shareDropScreenshots", config.shareDropScreenshots());
 		add(on, "hideScreenshotPms", config.hideScreenshotPms());
 		add(on, "broadcastDeaths", config.broadcastDeaths());

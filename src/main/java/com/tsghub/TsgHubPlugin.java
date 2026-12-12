@@ -315,7 +315,6 @@ public class TsgHubPlugin extends Plugin
 	boolean screenshotsEnabled() { return config.dataSharingOptIn() && config.shareDropScreenshots(); }
 	boolean broadcastingDeaths() { return sharingInClan() && config.broadcastDeaths(); }
 	boolean hidePrivateChat() { return config.hideScreenshotPms(); }
-	boolean locationSharingEnabled() { return config.dataSharingOptIn() && config.shareLocation(); }
 	CompletableFuture<HiscoreResult> lookupHiscores(String name, int accountType) { return hiscoreClient.lookupAsync(name, TsgHubHiscores.endpoint(accountType)); }
 	String currentArea() { return presence == null ? "" : presence.area(); }
 	AsyncBufferedImage getItemImage(int itemId) { return itemManager == null ? null : itemManager.getImage(itemId); }
@@ -444,7 +443,7 @@ public class TsgHubPlugin extends Plugin
 			clientThread.invokeLater(this::syncMemberMap);
 			return;
 		}
-		if ("shareLocation".equals(event.getKey()) || "teamNameColors".equals(event.getKey()))
+		if ("teamNameColors".equals(event.getKey()))
 		{
 			ui(s -> s.membersView.refreshIfShown());
 			return;
