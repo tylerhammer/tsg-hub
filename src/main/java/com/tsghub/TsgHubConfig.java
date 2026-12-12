@@ -57,6 +57,12 @@ public interface TsgHubConfig extends Config
 		return true;
 	}
 
+	@ConfigItem(keyName = "broadcastDeaths", position = 4, section = sharingSection, name = "Broadcast deaths", description = WRAP + "Tell the clan when you die: what killed you and where. Clanmates see it in their chatbox and the clan Discord may post it, with a screenshot when drop screenshots are on." + END)
+	default boolean broadcastDeaths()
+	{
+		return true;
+	}
+
 	@ConfigItem(keyName = "bingoReveal", position = 0, section = bingoSection, name = "Tile reveal animation", description = WRAP + "When you complete a bingo tile, show your board in the middle of the screen and daub the tile with a bingo dauber, with a BINGO! stamp when it finishes a line. Never plays in the Wilderness or PvP areas. Click the board to skip it." + END)
 	default boolean bingoReveal()
 	{

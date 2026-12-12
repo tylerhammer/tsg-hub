@@ -92,6 +92,7 @@ final class TsgHubUsage
 		add(on, "shareLocation", config.shareLocation());
 		add(on, "shareDropScreenshots", config.shareDropScreenshots());
 		add(on, "hideScreenshotPms", config.hideScreenshotPms());
+		add(on, "broadcastDeaths", config.broadcastDeaths());
 		add(on, "bingoReveal", config.bingoReveal());
 		add(on, "bingoSounds", config.bingoSounds());
 		add(on, "bingoOverlay", config.bingoOverlay());
