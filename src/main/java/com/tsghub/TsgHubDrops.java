@@ -44,7 +44,7 @@ final class TsgHubDrops
 	private final Recent<JsonObject> lootSources = new Recent<>();
 	private final Recent<String> countMessages = new Recent<>();
 	private final Recent<Integer> lootKeys = new Recent<>();
-	private final Map<String, BufferedImage> screenshots = new ConcurrentHashMap<>();
+	private final Map<String, Shot> screenshots = new ConcurrentHashMap<>();
 
 	void onLoot(String source, List<String> items)
 	{
@@ -132,7 +132,12 @@ final class TsgHubDrops
 		String id = TsgHubSignals.newId();
 		body.addProperty("id", id);
 		body.addProperty("screenshot", true);
-		grab(image -> screenshots.put(id, image));
+		Shot shot = new Shot();
+		screenshots.put(id, shot);
+		grab(image -> {
+			String token = shot.taken(image);
+			if (token != null && screenshots.remove(id, shot)) upload(image, token);
+		});
 		pending.add(executor.schedule(() -> screenshots.remove(id), SCREENSHOT_KEEP_SECONDS, TimeUnit.SECONDS));
 	}
 
@@ -148,9 +153,34 @@ final class TsgHubDrops
 		});
 	}
 
+	// The server can ask before the next frame is drawn, on a nearby server and a slow or unfocused client,
+	// so a token that comes first waits for the frame.
 	void sendScreenshot(String id, String token)
 	{
-		upload(screenshots.remove(id), token);
+		Shot shot = screenshots.get(id);
+		BufferedImage image = shot == null ? null : shot.asked(token);
+		if (image != null && screenshots.remove(id, shot)) upload(image, token);
+	}
+
+	/** A screenshot and its upload token, which arrive in either order. */
+	static final class Shot
+	{
+		private BufferedImage image;
+		private String token;
+
+		/** Keeps the frame, and returns the token when the server has already asked for it. */
+		synchronized String taken(BufferedImage image)
+		{
+			this.image = image;
+			return token;
+		}
+
+		/** Keeps the token, and returns the frame when it has already been taken. */
+		synchronized BufferedImage asked(String token)
+		{
+			this.token = token;
+			return image;
+		}
 	}
 
 	void upload(BufferedImage image, String token)
