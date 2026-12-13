@@ -10,9 +10,9 @@ import static com.tsghub.TsgHubJson.*;
 final class TsgHubLfg
 {
 	static final List<String> ACTIVITIES = Arrays.asList("Undecided", "Chambers of Xeric", "Chambers of Xeric: CM", "Theatre of Blood", "Theatre of Blood: HM",
-		"Tombs of Amascut", "Tombs of Amascut: Expert", "Nex", "The Nightmare", "Corporeal Beast", "Royal Titans", "Yama", "The Hueycoatl",
+		"Tombs of Amascut", "Tombs of Amascut: Expert", "The Fractured Archive", "Nex", "The Nightmare", "Corporeal Beast", "Royal Titans", "Yama", "The Hueycoatl",
 		"God Wars Dungeon", "Wilderness bosses", "Barbarian Assault", "Tempoross", "Wintertodt", "Guardians of the Rift", "Zalcano",
-		"Volcanic Mine", "Clue scrolls", "Slayer", "Skilling", "Minigames");
+		"Clue scrolls", "Slayer", "Skilling", "Minigames");
 	private static final Duration REMIND = Duration.ofMinutes(15);
 
 	private final TsgHubPlugin plugin;
@@ -142,9 +142,12 @@ final class TsgHubLfg
 		send("POST", "/v1/lfg/free", body, done);
 	}
 
-	void clearFree(Consumer<String> failed)
+	void clearFree(Consumer<String> done)
 	{
-		api.get().call("DELETE", "/v1/lfg/free" + query(), null, null, r -> load(), e -> failed.accept(TsgHubFormat.friendlyError(e)));
+		api.get().call("DELETE", "/v1/lfg/free" + query(), null, null, r -> {
+			done.accept(null);
+			load();
+		}, e -> done.accept(TsgHubFormat.friendlyError(e)));
 	}
 
 	void rsvp(String id, String status, Consumer<String> failed)

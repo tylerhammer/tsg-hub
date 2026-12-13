@@ -159,6 +159,8 @@ final class TsgHubLfgView
 		JsonObject mine = myFree();
 		buttons.add(onClick(button(mine == null ? "I'm free" : "Update free"), () -> startForm(true, null, mine)));
 		addGap(shell.page, GAP_M, fitHeight(buttons));
+		addGap(shell.page, GAP_S, error);
+		error.setVisible(false);
 		addGap(shell.page, GAP_S, hint("Times are in your timezone (" + zoneName() + "). Listings show here and in #lfg on Discord."));
 	}
 
@@ -232,7 +234,7 @@ final class TsgHubLfgView
 	{
 		boolean you = bool(f, "you");
 		JLabel dot = new JLabel(icon("dot", bool(f, "online") ? SUCCESS : DIM, 8));
-		JButton action = you ? onClick(button("Remove"), () -> plugin.lfg().clearFree(this::failed)) : onClick(button("Plan"), () -> startForm(false, null, f));
+		JButton action = you ? onClick(button("Remove"), this::removeFree) : onClick(button("Plan"), () -> startForm(false, null, f));
 		JPanel top = panel(new BorderLayout(6, 0));
 		top.add(dot, BorderLayout.WEST);
 		top.add(shrinkable(boldLabel(str(f, "name"))), BorderLayout.CENTER);
@@ -435,7 +437,20 @@ final class TsgHubLfgView
 		addGap(shell.page, GAP_S, error);
 		String action = editing != null ? "Save" : freeMode ? "Post free time" : "Post listing";
 		addGap(shell.page, GAP_S, fitHeight(onClick(primaryButton(action), this::submit)));
+		if (freeMode && editing == null && myFree() != null) addGap(shell.page, GAP_S, fitHeight(onClick(dangerButton("Remove free time"), this::removeFree)));
 		addGap(shell.page, GAP_S, hint("Times are in your timezone (" + zoneName() + "). Discord shows them in each reader's own timezone."));
+	}
+
+	private void removeFree()
+	{
+		plugin.lfg().clearFree(failure -> plugin.ui(s -> {
+			if (failure != null) failed(failure);
+			else
+			{
+				creating = false;
+				render();
+			}
+		}));
 	}
 
 	private void submit()
