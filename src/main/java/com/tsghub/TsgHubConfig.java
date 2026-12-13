@@ -39,7 +39,7 @@ public interface TsgHubConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "shareDropScreenshots", position = 1, section = sharingSection, name = "Share drop screenshots", description = WRAP + "Screenshot drops the clan Discord announces, like pets and raid uniques, and your PvP kills, opened loot keys and deaths, to post with the announcement. Screenshots the server doesn't ask for never leave your computer." + END)
+	@ConfigItem(keyName = "shareDropScreenshots", position = 1, section = sharingSection, name = "Share screenshots", description = WRAP + "Screenshot your drops the clan Discord announces, like pets and raid uniques, plus your PvP kills, opened loot keys and deaths, to post with the announcement. Screenshots the server doesn't ask for never leave your computer." + END)
 	default boolean shareDropScreenshots()
 	{
 		return true;
@@ -51,7 +51,7 @@ public interface TsgHubConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "broadcastDeaths", position = 3, section = sharingSection, name = "Broadcast deaths", description = WRAP + "Tell the clan when you die: what killed you and where. Clanmates see it in their chatbox and the clan Discord may post it, with a screenshot when drop screenshots are on." + END)
+	@ConfigItem(keyName = "broadcastDeaths", position = 3, section = sharingSection, name = "Broadcast deaths", description = WRAP + "Tell the clan when you die: what killed you and where. Clanmates see it in their chatbox and the clan Discord may post it, with a screenshot when Share screenshots is on." + END)
 	default boolean broadcastDeaths()
 	{
 		return true;
