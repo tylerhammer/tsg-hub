@@ -18,6 +18,8 @@ final class TsgHubDeaths
 	private final Client client;
 	private Actor attacker;
 	private int attackerTick;
+	private NPC target;
+	private int targetTick;
 
 	@Subscribe
 	public void onHitsplatApplied(HitsplatApplied event)
@@ -25,15 +27,27 @@ final class TsgHubDeaths
 		Player self = client.getLocalPlayer();
 		if (self == null || event.getActor() != self || !struck(event.getHitsplat())) return;
 		Actor source = source(self);
-		if (source == null) return;
-		attacker = source;
-		attackerTick = client.getTickCount();
+		if (source != null)
+		{
+			attacker = source;
+			attackerTick = client.getTickCount();
+		}
+		else if (self.getInteracting() instanceof NPC)
+		{
+			// Raid mechanics hit without anyone attacking the player, so the NPC they were fighting stands in.
+			target = (NPC) self.getInteracting();
+			targetTick = client.getTickCount();
+		}
 	}
 
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
 	{
-		if (event.getGameState() != GameState.LOGGED_IN) attacker = null;
+		if (event.getGameState() != GameState.LOGGED_IN)
+		{
+			attacker = null;
+			target = null;
+		}
 	}
 
 	@Subscribe
@@ -52,16 +66,20 @@ final class TsgHubDeaths
 			body.addProperty("killerPlayer", killer instanceof Player);
 		}
 		LocalPoint local = self.getLocalLocation();
-		AreaNames.Area area = local == null ? null : AreaNames.at(WorldPoint.fromLocalInstance(client, local));
+		WorldPoint point = local == null ? null : WorldPoint.fromLocalInstance(client, local);
+		AreaNames.Area area = point == null ? null : AreaNames.at(point);
 		if (plugin.sharingEnabled())
 		{
 			body.addProperty("world", client.getWorld());
 			if (area != null) body.addProperty("area", area.name);
+			// The region shows on the server, so an area missing from the rules can be found and added.
+			if (point != null) body.addProperty("region", point.getRegionID());
 		}
 		else if (area != null && area.type == AreaNames.Type.MINIGAMES) body.addProperty("minigame", true);
 		if (plugin.screenshotsEnabled()) plugin.drops().capture(body);
 		plugin.tracker().report("death", "POST", "/v1/deaths", null, body);
 		attacker = null;
+		target = null;
 	}
 
 	private static boolean struck(Hitsplat hitsplat)
@@ -98,7 +116,13 @@ final class TsgHubDeaths
 	{
 		Actor now = source(self);
 		if (now != null) return now;
-		int age = client.getTickCount() - attackerTick;
-		return attacker != null && age >= 0 && age <= ATTACKER_TICKS ? attacker : null;
+		if (recent(attacker, attackerTick)) return attacker;
+		return recent(target, targetTick) ? target : null;
+	}
+
+	private boolean recent(Actor actor, int tick)
+	{
+		int age = client.getTickCount() - tick;
+		return actor != null && age >= 0 && age <= ATTACKER_TICKS;
 	}
 }
