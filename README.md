@@ -158,7 +158,7 @@ The **Drops** section keeps a history of the clan's big drops, so you can see wh
 
 It's built from the clan chat broadcasts your clan already has turned on: drops over the clan's value threshold, raid loot, pets and new collection log items. Anyone online with sharing on records them, so drops from clanmates who don't use TSG Hub show up too. If several people see the same broadcast, it's only recorded once.
 
-The biggest drops (pets, raid uniques, and drops over 25M or spooned) are also posted to the clan Discord. Turn on **Share drop screenshots** under **Sharing** to attach a screenshot of your game to your own posts. Private messages, including split private chat and friends' login notices, are blacked out first unless you turn off **Hide private messages**.
+The biggest drops (pets, raid uniques, and drops over 25M or spooned) are also posted to the clan Discord. Turn on **Share screenshots** under **Sharing** to attach a screenshot of your game to your own drop, PvP kill, loot key and death posts. Private messages, including split private chat and friends' login notices, are blacked out first unless you turn off **Hide private messages**.
 
 <p align="center"><img src="docs/images/drops.png" width="280" alt="Recent clan drops with item, player, value and time"></p>
 
@@ -230,7 +230,7 @@ While it's on, it sends the following to the TSG Hub service:
 - If you're ranked Administrator or above in the clan and have a hub key, the clan member list (names, ranks, titles and join dates) when you log in and whenever it changes, at most once a minute, so the admin site's roster and Discord ranks stay current
 - Your computer's time zone (such as `Australia/Sydney`), so clanmates can see your local time. The service keeps your last one, and admins see it on the admin site
 - With **Share location and activity** on (the default), your area name, current activity and world map position (except inside instances)
-- With **Share drop screenshots** on (the default), a screenshot of your game when you get a drop the clan Discord announces (such as a pet or raid unique), posted with the announcement. The plugin takes one for each of your own drop broadcasts and sends it only if the service asks for it; the rest are discarded after 30 seconds. Private messages are blacked out of it while **Hide private messages** is on (the default)
+- With **Share screenshots** on (the default), a screenshot of your game when you get a drop the clan Discord announces (such as a pet or raid unique), posted with the announcement. The plugin takes one for each of your own drop broadcasts and sends it only if the service asks for it; the rest are discarded after 30 seconds. Private messages are blacked out of it while **Hide private messages** is on (the default)
 - All clan and personal broadcast messages
 - Tile packs you share: their name, note, guide link and tiles, with your display name
 - How often you use each plugin feature, such as opening a sidebar page, clicking a header button, peeking a tile on the bingo overlay or skipping a tile reveal, and which on/off settings you have on, about every 5 minutes with your RuneLite account hash. The service keeps only monthly totals per feature (how many uses, and how many members), so admins can see what the clan relies on before removing anything. It doesn't record which member used what
