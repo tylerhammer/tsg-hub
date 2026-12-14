@@ -3,10 +3,12 @@ package com.tsghub;
 import com.google.gson.*;
 import com.tsghub.TsgHubSidebarPanel.*;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.time.*;
 import java.util.*;
 import javax.swing.*;
 import lombok.*;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.client.util.*;
 import static com.tsghub.PlayerNames.*;
 import static com.tsghub.TsgHubFormat.*;
@@ -31,6 +33,8 @@ final class TsgHubDropsView
 	private volatile int dropValueIndex;
 	private JsonArray drops;
 	private static final int DROP_ICON_W = 36;
+	private static final int LOG_ICON_W = 14;
+	private static final int LOG_ICON_H = 14;
 	private static final String[] DROP_KINDS = {"", "", "raid", "pet", "log"};
 	private static final long[] DROP_VALUES = {0, 1_000_000, 10_000_000};
 	void setDrops(JsonArray drops)
@@ -154,19 +158,62 @@ final class TsgHubDropsView
 
 		String item = str(drop, "name");
 		JLabel name = shrinkable(boldLabel(item.isEmpty() ? str(drop, "item") : item));
-		JPanel extras = inline();
+		JPanel tags = panel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+		JLabel log = null;
 		for (JsonElement tag : array(drop, "tags"))
 		{
 			Color color = tag.isJsonObject() ? ColorUtil.fromHex(str(tag.getAsJsonObject(), "color")) : null;
-			if (color != null) inline(extras, badge(str(tag.getAsJsonObject(), "text"), color));
+			if (color == null) continue;
+			String text = str(tag.getAsJsonObject(), "text");
+			if ("Log".equals(text))
+			{
+				log = logIcon();
+				continue;
+			}
+			if (tags.getComponentCount() > 0) tags.add(label(" \u00b7 ", MUTED, smallFont()));
+			tags.add(label(text, color, smallFont()));
 		}
 		long value = drop.has("value") ? drop.get("value").getAsLong() : 0;
-		if (value > 0) inline(extras, label(formatGp(value), value >= 1_000_000 ? WARNING : MUTED, smallFont()));
-		card.add(fillWidth(twoLines(
-			row(name, caption(TsgHubDrops.dropWhen(str(drop, "receivedAt"), now, zone))),
-			row(shrinkable(label(player, self ? ACCENT : MUTED, smallFont())), extras))), BorderLayout.CENTER);
+		Component east = value > 0 ? label(formatGp(value), value >= 1_000_000 ? WARNING : MUTED, smallFont()) : log;
+		if (east == log) log = null;
+		JPanel second = row(shrinkable(label(player, self ? ACCENT : MUTED, smallFont())), east == null ? Box.createHorizontalStrut(0) : east);
+		JPanel text = twoLines(row(name, caption(TsgHubDrops.dropWhen(str(drop, "receivedAt"), now, zone))), second);
+		if (tags.getComponentCount() > 0 || log != null) addGap(text, GAP_XS, log == null ? tags : row(tags, log));
+		card.add(fillWidth(text), BorderLayout.CENTER);
 		fullTextTooltip(card, () -> TsgHubDrops.dropTooltip(drop));
 		return fitHeight(card);
+	}
+
+	private JLabel logIcon()
+	{
+		JLabel label = new JLabel();
+		label.setToolTipText("New collection log item");
+		AsyncBufferedImage image = plugin.getItemImage(ItemID.COLLECTION_LOG);
+		if (image == null) return label;
+		ImageIcon icon = new ImageIcon(ImageUtil.resizeImage(trim(image), LOG_ICON_W, LOG_ICON_H, true));
+		label.setIcon(icon);
+		image.onLoaded(() -> SwingUtilities.invokeLater(() -> {
+			icon.setImage(ImageUtil.resizeImage(trim(image), LOG_ICON_W, LOG_ICON_H, true));
+			label.repaint();
+		}));
+		return label;
+	}
+
+	private static BufferedImage trim(BufferedImage image)
+	{
+		int minX = image.getWidth(), minY = image.getHeight(), maxX = -1, maxY = -1;
+		for (int y = 0; y < image.getHeight(); y++)
+		{
+			for (int x = 0; x < image.getWidth(); x++)
+			{
+				if ((image.getRGB(x, y) >>> 24) == 0) continue;
+				minX = Math.min(minX, x);
+				minY = Math.min(minY, y);
+				maxX = Math.max(maxX, x);
+				maxY = Math.max(maxY, y);
+			}
+		}
+		return maxX < 0 ? image : image.getSubimage(minX, minY, maxX - minX + 1, maxY - minY + 1);
 	}
 
 	private JLabel dropIcon(int itemId)
