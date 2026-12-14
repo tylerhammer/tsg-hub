@@ -271,7 +271,7 @@ final class TsgHubLfgView
 		{
 			JPanel party = stack();
 			party.add(row(shrinkable(label("Party passphrase", MUTED, smallFont())), boldLabel(str(l, "party"))));
-			if (!hosting && !plugin.groups().isGroupParty(str(l, "party")))
+			if (!plugin.groups().isGroupParty(str(l, "party")))
 				addGap(party, GAP_S, fitHeight(onClick(primaryButton("Join party"), () -> plugin.groups().join(str(l, "groupId")))));
 			JPanel box = card();
 			box.add(fillWidth(party), BorderLayout.CENTER);
