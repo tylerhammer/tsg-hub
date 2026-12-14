@@ -9,6 +9,7 @@ import java.util.*;
 import java.util.List;
 import java.util.function.*;
 import javax.swing.*;
+import net.runelite.client.util.LinkBrowser;
 import static com.tsghub.TsgHubIcons.*;
 import static com.tsghub.TsgHubJson.*;
 import static com.tsghub.TsgHubTheme.*;
@@ -277,6 +278,9 @@ final class TsgHubLfgView
 			box.add(fillWidth(party), BorderLayout.CENTER);
 			addCard(shell.page, fitHeight(box));
 		}
+		String voice = str(l, "voice");
+		if (voice.startsWith("https://discord.com/channels/"))
+			addGap(shell.page, GAP_S, fitHeight(onClick(button("Open voice"), () -> LinkBrowser.browse(voice))));
 		if (hosting) renderHost(l);
 		else
 		{
