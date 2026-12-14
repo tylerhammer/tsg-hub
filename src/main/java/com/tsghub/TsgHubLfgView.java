@@ -271,7 +271,7 @@ final class TsgHubLfgView
 		{
 			JPanel party = stack();
 			party.add(row(shrinkable(label("Party passphrase", MUTED, smallFont())), boldLabel(str(l, "party"))));
-			if (!hosting && !plugin.groups().isGroupParty(str(l, "party")))
+			if (!plugin.groups().isGroupParty(str(l, "party")))
 				addGap(party, GAP_S, fitHeight(onClick(primaryButton("Join party"), () -> plugin.groups().join(str(l, "groupId")))));
 			JPanel box = card();
 			box.add(fillWidth(party), BorderLayout.CENTER);
@@ -301,7 +301,7 @@ final class TsgHubLfgView
 			if (confirm(shell, "Cancel listing", "Cancel " + str(l, "name") + " for everyone?", "Cancel listing", true)) plugin.lfg().cancel(str(l, "id"), this::failed);
 		}));
 		addGap(shell.page, GAP_S, fitHeight(buttons));
-		addGap(shell.page, GAP_S, hint(str(l, "party").isEmpty() ? "Start group makes a party from the roster and sends everyone the passphrase." : "The roster has the passphrase."));
+		addGap(shell.page, GAP_S, hint(str(l, "party").isEmpty() ? "Start group makes a party and moves the roster into it. It starts on its own at the listed time." : "The roster has the passphrase."));
 	}
 
 	private void failed(String message)
