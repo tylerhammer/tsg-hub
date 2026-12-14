@@ -60,6 +60,12 @@ final class TsgHubGroups implements GroupTracker.Listener
 		return inGroup() && current != null && PlayerNames.samePlayer(str(current, "leaderName"), plugin.session().get(GROUP_PLAYER));
 	}
 
+	/** The RuneLite party passphrase you're in, or null when you're not in a party. */
+	String partyPassphrase()
+	{
+		return partyService.isInParty() ? partyService.getPartyPassphrase() : null;
+	}
+
 	boolean inOtherParty()
 	{
 		return partyService.isInParty() && !isGroupParty(partyService.getPartyPassphrase());

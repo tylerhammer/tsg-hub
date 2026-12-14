@@ -301,7 +301,7 @@ final class TsgHubLfgView
 			if (confirm(shell, "Cancel listing", "Cancel " + str(l, "name") + " for everyone?", "Cancel listing", true)) plugin.lfg().cancel(str(l, "id"), this::failed);
 		}));
 		addGap(shell.page, GAP_S, fitHeight(buttons));
-		addGap(shell.page, GAP_S, hint(str(l, "party").isEmpty() ? "Start group makes a party from the roster and sends everyone the passphrase." : "The roster has the passphrase."));
+		addGap(shell.page, GAP_S, hint(str(l, "party").isEmpty() ? "Start group makes a party and moves the roster into it. It starts on its own at the listed time." : "The roster has the passphrase."));
 	}
 
 	private void failed(String message)

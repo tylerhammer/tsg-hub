@@ -21,6 +21,9 @@ final class TsgHubLfg
 	private final Map<String, Set<String>> rosters = new HashMap<>();
 	private final Map<String, String> parties = new HashMap<>();
 	private final Set<String> reminded = new HashSet<>();
+	// Listings whose party we already started or joined for you, and those we warned you about instead.
+	private final Set<String> partied = new HashSet<>();
+	private final Set<String> partyWarned = new HashSet<>();
 	private volatile JsonArray listings;
 	private volatile JsonArray free = new JsonArray();
 
@@ -77,6 +80,8 @@ final class TsgHubLfg
 		}
 		rosters.keySet().retainAll(ids);
 		parties.keySet().retainAll(ids);
+		partied.retainAll(ids);
+		partyWarned.retainAll(ids);
 		tick();
 		plugin.ui(s -> s.lfgView.refresh());
 	}
@@ -104,11 +109,33 @@ final class TsgHubLfg
 		for (JsonObject l : objects(current))
 		{
 			Instant start = Instant.ofEpochMilli(longValue(l, "start", 0));
+			autoParty(l, now, start);
 			if (!"in".equals(str(l, "you")) || now.isBefore(start.minus(REMIND)) || now.isAfter(start) || !reminded.add(str(l, "id"))) continue;
 			String soon = str(l, "name") + " starts in " + TsgHubFormat.span(Duration.between(now, start));
 			say(soon + ".");
 			notifier.notify(soon + " (" + integer(l, "in", 0) + "/" + integer(l, "size", 0) + ")");
 		}
+	}
+
+	// At start time the host's client makes the party, and roster members who are in join it once it exists.
+	// Nobody gets pulled out of a party they're already in: they get one chat warning and the buttons still work.
+	private void autoParty(JsonObject l, Instant now, Instant start)
+	{
+		String id = str(l, "id"), party = str(l, "party");
+		boolean hosting = bool(l, "hosting");
+		boolean due = hosting ? party.isEmpty() && !now.isBefore(start) : !party.isEmpty() && "in".equals(str(l, "you"));
+		if (!due || partied.contains(id) || !plugin.canUseHub()) return;
+		String current = plugin.groups().partyPassphrase();
+		if (current != null)
+		{
+			if (!current.equals(party) && partyWarned.add(id))
+				say("You're already in a party, so " + (hosting ? "your " + str(l, "name") + " party wasn't started. Use Start group" : "you weren't moved into the " + str(l, "name") + " party. Use Join party") + " in the group finder.");
+			if (current.equals(party)) partied.add(id);
+			return;
+		}
+		partied.add(id);
+		if (hosting) start(l, e -> say("Couldn't start your " + str(l, "name") + " party. " + e));
+		else plugin.groups().join(str(l, "groupId"));
 	}
 
 	private JsonObject signed(JsonObject body)
@@ -157,6 +184,7 @@ final class TsgHubLfg
 
 	void start(JsonObject l, Consumer<String> failed)
 	{
+		synchronized (this) { partied.add(str(l, "id")); }
 		plugin.groups().create(str(l, "name"), (group, passphrase) ->
 			send("POST", "/v1/lfg/" + str(l, "id") + "/start", obj("groupId", group, "passphrase", passphrase), e -> { if (e != null) failed.accept(e); }));
 	}
