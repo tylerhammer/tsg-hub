@@ -141,13 +141,13 @@ final class TsgHubDropsView
 					dropsPage.add(listHeading(nextDay, i == 0, null));
 					day = nextDay;
 				}
-				addCard(dropsPage, dropCard(drop, now, zone));
+				addCard(dropsPage, dropCard(drop, now, zone, true));
 			}
 		}
 		refresh(dropsPage);
 	}
 
-	private JPanel dropCard(JsonObject drop, Instant now, ZoneId zone)
+	JPanel dropCard(JsonObject drop, Instant now, ZoneId zone, boolean showPlayer)
 	{
 		String player = str(drop, "player");
 		boolean self = samePlayer(player, plugin.clan().playerName());
@@ -176,9 +176,10 @@ final class TsgHubDropsView
 		long value = drop.has("value") ? drop.get("value").getAsLong() : 0;
 		Component east = value > 0 ? label(formatGp(value), value >= 1_000_000 ? WARNING : MUTED, smallFont()) : log;
 		if (east == log) log = null;
-		JPanel second = row(shrinkable(label(player, self ? ACCENT : MUTED, smallFont())), east == null ? Box.createHorizontalStrut(0) : east);
+		Component who = showPlayer ? shrinkable(label(player, self ? ACCENT : MUTED, smallFont())) : log == null ? tags : row(tags, log);
+		JPanel second = row(who, east == null ? Box.createHorizontalStrut(0) : east);
 		JPanel text = twoLines(row(name, caption(TsgHubDrops.dropWhen(str(drop, "receivedAt"), now, zone))), second);
-		if (tags.getComponentCount() > 0 || log != null) addGap(text, GAP_XS, log == null ? tags : row(tags, log));
+		if (showPlayer && (tags.getComponentCount() > 0 || log != null)) addGap(text, GAP_XS, log == null ? tags : row(tags, log));
 		card.add(fillWidth(text), BorderLayout.CENTER);
 		fullTextTooltip(card, () -> TsgHubDrops.dropTooltip(drop));
 		return fitHeight(card);
