@@ -36,7 +36,7 @@ final class TsgHubHomeView
 		this.plugin = plugin;
 		this.shell = shell;
 		sections = Arrays.asList(
-			new Section("Events", icon("calendar", ACCENT, 16), () -> shell.eventsView.openEvents(), () -> shell.eventsView.eventsSummary(), () -> shell.eventsView.liveEvents() > 0),
+			new Section("Events", icon("calendar", ACCENT, 16), () -> shell.eventsView.openEvents(), () -> shell.eventsView.eventsSummary(), () -> shell.eventsView.liveEvents() > 0 || plugin.sessions().unseenEvents() > 0),
 			new Section("Parties", icon("party", ACCENT, 16), () -> shell.partiesView.showParties(), () -> shell.partiesView.partiesSummary(), () -> plugin.groups().inGroup()),
 			new Section("Members", icon("members", ACCENT, 16), () -> shell.membersView.showMembers(), () -> shell.membersView.membersSummary(), () -> shell.membersView.onlineCount() > 0),
 			new Section("Group finder", icon("members", ACCENT, 16), () -> shell.lfgView.show(), () -> shell.lfgView.summary(), () -> false),
@@ -76,7 +76,9 @@ final class TsgHubHomeView
 	void renderHome()
 	{
 		JsonObject liveEvent = shell.eventsView.liveEvent();
-		String liveKey = liveEvent == null ? "" : str(liveEvent, "id") + str(liveEvent, "status") + str(liveEvent, "name");
+		boolean live = liveEvent != null;
+		if (!live) liveEvent = shell.eventsView.nextEvent();
+		String liveKey = liveEvent == null ? "" : live + str(liveEvent, "id") + str(liveEvent, "status") + str(liveEvent, "name") + object(liveEvent, "interest");
 		if (homeBuilt && liveKey.equals(shownLive))
 		{
 			for (Section section : sections) summarize(section);
@@ -90,7 +92,7 @@ final class TsgHubHomeView
 		renderPolls();
 		if (liveEvent != null)
 		{
-			shell.page.add(listHeading("Happening now", true, null));
+			shell.page.add(listHeading(live ? "Happening now" : "Coming up", true, null));
 			addCard(shell.page, shell.eventsView.eventCard(liveEvent));
 			shell.page.add(gap(GAP_S));
 		}

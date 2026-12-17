@@ -77,6 +77,8 @@ final class TsgHubEvents
 			case "boss": return str(config, "npcName");
 			case "drop-party":
 				List<String> where = new ArrayList<>();
+				int interested = integer(object(event, "interest"), "count", 0);
+				if (interested > 0) where.add(interested + " interested");
 				if (integer(config, "world", 0) > 0) where.add("W" + integer(config, "world", 0));
 				if (!str(config, "location").isEmpty()) where.add(str(config, "location"));
 				return String.join(" · ", where);

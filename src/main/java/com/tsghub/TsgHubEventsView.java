@@ -36,6 +36,7 @@ final class TsgHubEventsView
 
 	private JsonArray events;
 	private JsonObject previewEvent;
+	private String shownParty = "";
 	private JsonArray history = new JsonArray();
 	private boolean historyMore;
 
@@ -61,6 +62,13 @@ final class TsgHubEventsView
 		this.events = events;
 		if (shell.view == View.EVENTS) renderEvents();
 		else if (shell.view == View.HOME) shell.homeView.renderHome();
+		else reshowParty();
+	}
+
+	void reshowParty()
+	{
+		if (shell.view == View.DROP_PARTY && events != null)
+			for (JsonObject event : objects(events)) if (str(event, "id").equals(shownParty)) showDropParty(event);
 	}
 
 	void setHistory(JsonArray rows, boolean more, boolean append)
@@ -90,10 +98,9 @@ final class TsgHubEventsView
 		int upcoming = -live;
 		for (int i = 0; i < events.size(); i++)
 			if (!"ended".equals(str(events.get(i).getAsJsonObject(), "status"))) upcoming++;
-		if (live == 0 && upcoming == 0) return "No events right now";
-		if (upcoming == 0) return live + " live";
-		if (live == 0) return upcoming + " upcoming";
-		return live + " live, " + upcoming + " upcoming";
+		int fresh = plugin.sessions().unseenEvents();
+		String count = live == 0 && upcoming == 0 ? "No events right now" : upcoming == 0 ? live + " live" : live == 0 ? upcoming + " upcoming" : live + " live, " + upcoming + " upcoming";
+		return fresh > 0 ? fresh + " new · " + count : count;
 	}
 
 	void openEvents()
@@ -111,24 +118,50 @@ final class TsgHubEventsView
 
 	private void showDropParty(JsonObject event)
 	{
+		shownParty = str(event, "id");
 		shell.setView(View.DROP_PARTY);
 		shell.setHeader(eventName(event), "Custom", true, false);
 		shell.page.removeAll();
 		JsonObject config = eventConfig(event);
+		JsonObject interest = object(event, "interest");
+		boolean going = bool(interest, "you");
 		JPanel card = card();
 		JPanel lines = stack();
 		String countdown = capitalize(eventRelative(event));
 		if (!countdown.isEmpty()) lines.add(label(countdown, "Ended".equals(countdown) ? MUTED : SUCCESS, boldFont()));
 		if (attended(event, plugin.clan().playerName())) lines.add(label("You attended", SUCCESS, smallFont()));
+		else if (going) lines.add(label("You're interested", SUCCESS, smallFont()));
 		addGap(lines, GAP_S, detail("When", eventWhen(event)));
 		if (integer(config, "world", 0) > 0) lines.add(detail("World", String.valueOf(integer(config, "world", 0))));
 		if (!str(config, "location").isEmpty()) lines.add(detail("Where", str(config, "location")));
 		if (!str(config, "host").isEmpty()) lines.add(detail("Host", str(config, "host")));
+		int count = integer(interest, "count", 0);
+		if (count > 0)
+		{
+			JLabel who = detail("Interested", String.valueOf(count));
+			List<String> names = strings(array(interest, "names"));
+			if (count > names.size()) names.add((count - names.size()) + " more on Discord");
+			who.setToolTipText(plainTip(String.join(", ", names)));
+			lines.add(who);
+		}
 		addPrizes(lines, event);
 		card.add(lines, BorderLayout.CENTER);
 		shell.page.add(fitHeight(card));
+		if (interest.has("count") && !"ended".equals(str(event, "status")))
+		{
+			JButton mark = going ? button("Not interested") : primaryButton("I'm interested");
+			onClick(mark, () -> {
+				mark.setEnabled(false);
+				plugin.sessions().markInterest(shownParty, !going);
+			});
+			addGap(shell.page, GAP_M, fitHeight(mark));
+		}
 		String notes = str(config, "notes");
-		if (!notes.isEmpty()) addGap(shell.page, GAP_M, hint(notes));
+		if (!notes.isEmpty())
+		{
+			shell.page.add(listHeading("About", false, null));
+			shell.page.add(linkedHtml(postHtml(notes), TEXT, plainFont(), TEXT_W));
+		}
 		shell.refreshPage();
 	}
 
@@ -150,6 +183,7 @@ final class TsgHubEventsView
 
 	private void renderEvents()
 	{
+		if (events != null) plugin.sessions().markEventsSeen(events);
 		String clan = plugin.clan().name();
 		shell.setHeader("Events", events == null ? "" : eventsSummary(), true, true);
 		shell.page.removeAll();
@@ -281,6 +315,15 @@ final class TsgHubEventsView
 		}
 		JPanel line = row(name, score);
 		return fitHeight(line);
+	}
+
+	JsonObject nextEvent()
+	{
+		JsonObject next = null;
+		if (events != null)
+			for (JsonObject event : objects(events))
+				if ("scheduled".equals(str(event, "status")) && !bool(event, "hidden") && eventStart(event) != null && (next == null || eventStart(event).isBefore(eventStart(next)))) next = event;
+		return next;
 	}
 
 	JsonObject liveEvent()

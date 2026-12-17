@@ -26,6 +26,7 @@ class TsgHubSession
 	static final String DROP_VALUE = "dropMinValue";
 	static final String ANNOUNCEMENTS_READ = "announcementsRead";
 	static final String ANNOUNCEMENTS_ALERTED = "announcementsAlerted";
+	static final String EVENTS_SEEN = "eventsSeen";
 	static final String GE_OFFER = "geOffer:";
 	static final String SPLIT_NOTICE = "splitNotice";
 
