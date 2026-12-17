@@ -386,8 +386,7 @@ final class TsgHubSessions
 		api().call("POST", "/v1/events/" + eventId + "/interest", null, obj("clanName", clan.name(), "accountHash", clan.accountHash(), "interested", interested), result -> loadClanEvents(), e ->
 		{
 			plugin.memberError("Couldn't save that. ", e);
-			JsonArray events = clanEvents;
-			if (events != null) plugin.ui(s -> s.eventsView.setEvents(events.deepCopy()));
+			plugin.ui(s -> s.eventsView.reshowParty());
 		});
 	}
 

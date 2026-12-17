@@ -63,7 +63,12 @@ final class TsgHubEventsView
 		this.events = events;
 		if (shell.view == View.EVENTS) renderEvents();
 		else if (shell.view == View.HOME) shell.homeView.renderHome();
-		else if (shell.view == View.DROP_PARTY)
+		else reshowParty();
+	}
+
+	void reshowParty()
+	{
+		if (shell.view == View.DROP_PARTY && events != null)
 			for (JsonObject event : objects(events)) if (str(event, "id").equals(shownParty)) showDropParty(event);
 	}
 
