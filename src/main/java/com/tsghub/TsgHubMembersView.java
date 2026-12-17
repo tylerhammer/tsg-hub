@@ -233,7 +233,8 @@ final class TsgHubMembersView
 	private void addMemberMenu(JComponent card, JsonObject member)
 	{
 		card.putClientProperty(MEMBER_KEY, member);
-		withPopup(card, memberMenu);
+		clickable(card, () -> shell.profileView.showProfile(member));
+		if (plugin.isAdmin() && notesLoaded) withPopup(card, memberMenu);
 	}
 
 	private void fillMemberMenu()
@@ -243,8 +244,6 @@ final class TsgHubMembersView
 		while (invoker != null && !(invoker instanceof JComponent && ((JComponent) invoker).getClientProperty(MEMBER_KEY) != null)) invoker = invoker.getParent();
 		if (invoker == null) return;
 		JsonObject member = (JsonObject) ((JComponent) invoker).getClientProperty(MEMBER_KEY);
-		String name = str(member, "displayName");
-		item(memberMenu, "Lookup", () -> shell.lookupView.showLookup(name, TsgHubPresence.accountType(member)));
 		if (plugin.isAdmin() && notesLoaded) shell.memberAdmin.addNoteItems(memberMenu, member);
 	}
 }

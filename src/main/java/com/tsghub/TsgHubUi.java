@@ -135,9 +135,9 @@ final class TsgHubUi
 	static JComponent listHeading(String text, boolean first, JComponent right)
 	{
 		JLabel label = caption(text.toUpperCase());
-		JComponent heading = right == null ? label : fitHeight(row(label, right));
+		JComponent heading = right == null ? label : row(label, right);
 		heading.setBorder(BorderFactory.createEmptyBorder(first ? 0 : 6, 2, 4, 0));
-		return heading;
+		return right == null ? heading : fitHeight(heading);
 	}
 
 	static JLabel hint(String text)
@@ -494,7 +494,7 @@ final class TsgHubUi
 			@Override public void mouseExited(MouseEvent e) { recolor(component, CARD_HOVER, base); }
 			@Override public void mouseReleased(MouseEvent e)
 			{
-				if (component.contains(e.getPoint())) onClick.run();
+				if (SwingUtilities.isLeftMouseButton(e) && component.contains(e.getPoint())) onClick.run();
 			}
 		});
 	}

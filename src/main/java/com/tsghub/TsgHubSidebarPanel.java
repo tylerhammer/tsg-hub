@@ -21,7 +21,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 	enum View
 	{
 		LOGGED_OUT, NOT_IN_CLAN, SHARING_OFF, HOME, EVENTS("Events", null), PREVIEW, SIGNUP, BOARD, COMPETITION_PREVIEW, COMPETITION, DROP_PARTY,
-		GROUPS("Parties", "party"), MEMBERS("Members", "members"), LOOKUP, DROPS("Drops", "drops"), NEWS("Home", null), RECORDS("Home", null), TILEPACKS("Home", null), LFG("Home", null);
+		GROUPS("Parties", "party"), MEMBERS("Members", "members"), PROFILE, DROPS("Drops", "drops"), NEWS("Home", null), RECORDS("Home", null), TILEPACKS("Home", null), LFG("Home", null);
 
 		private final String back;
 		final String pin;
@@ -62,7 +62,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 	final TsgHubHomeView homeView;
 	final TsgHubMembersView membersView;
 	final TsgHubMemberAdmin memberAdmin;
-	final TsgHubLookupView lookupView;
+	final TsgHubProfileView profileView;
 	final TsgHubDropsView dropsView;
 	final TsgHubNewsView newsView;
 	final TsgHubRecordsView recordsView;
@@ -116,7 +116,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 		this.groupMembers = groupMembers;
 		membersView = new TsgHubMembersView(plugin, this);
 		memberAdmin = new TsgHubMemberAdmin(plugin, this);
-		lookupView = new TsgHubLookupView(plugin, this);
+		profileView = new TsgHubProfileView(plugin, this);
 		dropsView = new TsgHubDropsView(plugin, this);
 		newsView = new TsgHubNewsView(plugin, this);
 		recordsView = new TsgHubRecordsView(plugin, this);
@@ -158,9 +158,9 @@ final class TsgHubSidebarPanel extends PluginPanel
 				return;
 			}
 			if (view == View.LFG && lfgView.back()) return;
-			if (view == View.LOOKUP)
+			if (view == View.PROFILE)
 			{
-				reopen(lookupView.lookupReturn);
+				reopen(profileView.profileReturn);
 				return;
 			}
 			if (view.top())
@@ -196,7 +196,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 			else if (view == View.GROUPS) plugin.groups().refresh();
 			else if (view == View.NEWS) plugin.announcements().load();
 			else if (view == View.MEMBERS) plugin.presence().loadMembers(false);
-			else if (view == View.LOOKUP) lookupView.loadLookup();
+			else if (view == View.PROFILE) profileView.load();
 			else if (view == View.DROPS) plugin.drops().load(false);
 			else if (view == View.RECORDS) plugin.records().load();
 			else if (view == View.TILEPACKS) plugin.tilePacks().load();
@@ -359,7 +359,7 @@ final class TsgHubSidebarPanel extends PluginPanel
 		dock.setShown(!next.gated());
 		pin.setVisible(next.pin != null);
 		setHtml(title, html(escape(titleText), titleWidth()));
-		back.setToolTipText(next == View.LOOKUP ? lookupView.lookupReturn.backLabel() : next.top() ? "Home" : "Back to events");
+		back.setToolTipText(next == View.PROFILE ? profileView.profileReturn.backLabel() : next.top() ? "Home" : "Back to events");
 	}
 
 	boolean shows(View owner)

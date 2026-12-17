@@ -137,6 +137,8 @@ Anyone in clan chat with sharing on appears in the list. Your area and activity 
 
 Online clanmates are listed first, including those in clan chat without TSG Hub, who show just their world. The rest of the clan is listed under **Offline**; tick **Show offline** to expand it. Offline members who use TSG Hub show how long ago they were last online.
 
+Click any member to open their profile: their rank, how long they've been in the clan and who invited them, their local time and previous names, their hours on the hub, active days, events attended and drops posted over the last year, their latest drops, and their full hiscores (skills, bosses and activities). Everyone in the clan sees the same profile; admin notes, warnings and alts are never shown on it.
+
 Hover a clanmate whose clock is on a different time from yours to see their local time and zone, such as `9pm KST`, in the corner of the tooltip. It comes from their computer's time zone, so members on the same time as you show nothing extra.
 
 <p align="center"><img src="docs/images/members.png" width="280" alt="Online clan members with their world, area and activity"></p>

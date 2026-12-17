@@ -147,7 +147,7 @@ final class TsgHubDropsView
 		refresh(dropsPage);
 	}
 
-	private JPanel dropCard(JsonObject drop, Instant now, ZoneId zone)
+	JPanel dropCard(JsonObject drop, Instant now, ZoneId zone)
 	{
 		String player = str(drop, "player");
 		boolean self = samePlayer(player, plugin.clan().playerName());
