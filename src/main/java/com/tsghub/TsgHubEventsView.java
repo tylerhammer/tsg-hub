@@ -37,7 +37,6 @@ final class TsgHubEventsView
 	private JsonArray events;
 	private JsonObject previewEvent;
 	private String shownParty = "";
-	private final TsgHubNewsGallery.Memory banners = new TsgHubNewsGallery.Memory();
 	private JsonArray history = new JsonArray();
 	private boolean historyMore;
 
@@ -124,12 +123,6 @@ final class TsgHubEventsView
 		shell.setHeader(eventName(event), "Custom", true, false);
 		shell.page.removeAll();
 		JsonObject config = eventConfig(event);
-		JsonObject banner = object(event, "banner");
-		if (banner.has("url"))
-		{
-			shell.page.add(new TsgHubNewsGallery(Collections.singletonList(banner), TEXT_W, plugin.announcements()::image, plugin.announcements()::openImage, banners, shell::refreshPage));
-			shell.page.add(gap(GAP_M));
-		}
 		JsonObject interest = object(event, "interest");
 		boolean going = bool(interest, "you");
 		JPanel card = card();
@@ -161,7 +154,7 @@ final class TsgHubEventsView
 				mark.setEnabled(false);
 				plugin.sessions().markInterest(shownParty, !going);
 			});
-			addGap(shell.page, GAP_S, fitHeight(mark));
+			addGap(shell.page, GAP_M, fitHeight(mark));
 		}
 		String notes = str(config, "notes");
 		if (!notes.isEmpty())
