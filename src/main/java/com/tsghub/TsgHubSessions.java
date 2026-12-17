@@ -11,6 +11,8 @@ import static com.tsghub.TsgHubSession.MEMBER_NAME;
 import static com.tsghub.TsgHubSession.MEMBER_TOKEN;
 import static com.tsghub.TsgHubSession.SIGNUP_NOTE;
 import static com.tsghub.TsgHubSession.TOKEN;
+import static com.tsghub.TsgHubEvents.eventName;
+import static com.tsghub.TsgHubEvents.eventWhen;
 import static com.tsghub.TsgHubJson.*;
 
 @RequiredArgsConstructor
@@ -22,6 +24,7 @@ final class TsgHubSessions
 	private final Map<String, Integer> syncedClanRanks = new ConcurrentHashMap<>();
 	private volatile List<String> joinedCompetitions = Collections.emptyList();
 	private volatile JsonArray clanEvents;
+	private final Set<String> alertedEvents = ConcurrentHashMap.newKeySet();
 	private volatile String syncedIdentity = "";
 
 	private TsgHubSession session()
@@ -371,10 +374,52 @@ final class TsgHubSessions
 			return;
 		}
 		plugin.sidebarBusy(true);
-		api().call("GET", "/v1/events?clanName=" + TsgHubApi.encode(clanName), plugin.keys().adminKey(), null, response ->
+		api().call("GET", "/v1/events?clanName=" + TsgHubApi.encode(clanName) + "&accountHash=" + TsgHubApi.encode(plugin.clan().accountHash()), plugin.keys().adminKey(), null, response ->
 		{
 			applyClanEvents(response);
 		}, e -> plugin.memberError("Couldn't load events. ", e), () -> plugin.sidebarBusy(false));
+	}
+
+	void markInterest(String eventId, boolean interested)
+	{
+		TsgHubClan clan = plugin.clan();
+		api().call("POST", "/v1/events/" + eventId + "/interest", null, obj("clanName", clan.name(), "accountHash", clan.accountHash(), "interested", interested), result -> loadClanEvents(), e ->
+		{
+			plugin.memberError("Couldn't save that. ", e);
+			JsonArray events = clanEvents;
+			if (events != null) plugin.ui(s -> s.eventsView.setEvents(events.deepCopy()));
+		});
+	}
+
+	private void noticeNewEvents(JsonArray events)
+	{
+		Set<String> seen = seenEvents();
+		if (seen.isEmpty()) markEventsSeen(events);
+		else for (JsonObject event : objects(events))
+			if (!seen.contains(str(event, "id")) && !bool(event, "hidden") && alertedEvents.add(str(event, "id")))
+				plugin.chat().announce("New event: " + eventName(event) + ", " + eventWhen(event) + ". See it in TSG Hub.");
+	}
+
+	private Set<String> seenEvents()
+	{
+		String stored = session().get(TsgHubSession.EVENTS_SEEN);
+		return stored.isEmpty() ? new HashSet<>() : new HashSet<>(Arrays.asList(stored.split(",")));
+	}
+
+	void markEventsSeen(JsonArray events)
+	{
+		Set<String> ids = new LinkedHashSet<>(Collections.singleton("-"));
+		for (JsonObject event : objects(events)) ids.add(str(event, "id"));
+		if (!ids.equals(new LinkedHashSet<>(seenEvents()))) session().set(TsgHubSession.EVENTS_SEEN, String.join(",", ids));
+	}
+
+	int unseenEvents()
+	{
+		Set<String> seen = seenEvents();
+		int count = 0;
+		if (clanEvents != null && !seen.isEmpty())
+			for (JsonObject event : objects(clanEvents)) if (!seen.contains(str(event, "id")) && !bool(event, "hidden")) count++;
+		return count;
 	}
 
 	void applyClanEvents(JsonObject response)
@@ -382,6 +427,7 @@ final class TsgHubSessions
 		plugin.teamColors().apply(object(response, "teamColors"));
 		JsonArray events = array(response, "events");
 		clanEvents = events;
+		noticeNewEvents(events);
 		joinedCompetitions = joinedCompetitionIds(events);
 		plugin.ui(s -> {
 			s.eventsView.setEvents(events);

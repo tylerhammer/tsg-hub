@@ -88,7 +88,7 @@ public interface TsgHubConfig extends Config
 		return false;
 	}
 
-	@ConfigItem(keyName = "eventAnnouncements", position = 0, section = chatSection, name = "Event announcements", description = WRAP + "Show clan event announcements in your chatbox, such as a custom event starting soon, or an event starting or ending." + END)
+	@ConfigItem(keyName = "eventAnnouncements", position = 0, section = chatSection, name = "Event announcements", description = WRAP + "Show clan event announcements in your chatbox, such as a new event being posted, a custom event starting soon, or an event starting or ending." + END)
 	default boolean eventAnnouncements()
 	{
 		return true;
