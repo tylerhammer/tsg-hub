@@ -3,6 +3,7 @@ package com.tsghub;
 import com.google.gson.*;
 import com.tsghub.TsgHubSidebarPanel.*;
 import java.awt.*;
+import java.awt.image.*;
 import java.time.*;
 import java.util.*;
 import java.util.List;
@@ -11,7 +12,9 @@ import java.util.function.*;
 import javax.swing.*;
 import lombok.*;
 import net.runelite.client.hiscore.*;
+import net.runelite.client.util.*;
 import static com.tsghub.PlayerNames.*;
+import static com.tsghub.TsgHubHtml.*;
 import static com.tsghub.TsgHubFormat.*;
 import static com.tsghub.TsgHubJson.*;
 import static com.tsghub.TsgHubTheme.*;
@@ -95,7 +98,7 @@ final class TsgHubProfileView
 		if (drops != null && drops.size() > 0)
 		{
 			addGap(page, GAP_L, listHeading("Recent drops", true, null));
-			for (JsonObject drop : objects(drops)) addCard(page, shell.dropsView.dropCard(drop, now, ZoneId.systemDefault()));
+			for (JsonObject drop : objects(drops)) addCard(page, shell.dropsView.dropCard(drop, now, ZoneId.systemDefault(), false));
 		}
 		addHiscores(page);
 		shell.refreshPage();
@@ -118,13 +121,25 @@ final class TsgHubProfileView
 		JPanel card = card();
 		if (samePlayer(name, plugin.clan().playerName())) highlightSelf(card);
 		JPanel lines = stack();
-		JPanel badges = panel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+		List<String> tags = new ArrayList<>();
 		String rank = str(profile, "rankTitle");
-		if (!rank.isEmpty()) inline(badges, badge(rank, WARNING));
+		if (!rank.isEmpty()) tags.add("<font color='" + ColorUtil.toHexColor(WARNING) + "'>" + escape(rank) + "</font>");
 		HiscoreEndpoint endpoint = TsgHubHiscores.endpoint(TsgHubPresence.accountType(member));
-		if (endpoint != HiscoreEndpoint.NORMAL) inline(badges, badge(endpoint.getName(), MUTED));
-		if (bool(profile, "discordLinked")) inline(badges, badge("Discord", MUTED));
-		if (badges.getComponentCount() > 0) lines.add(badges);
+		if (endpoint != HiscoreEndpoint.NORMAL) tags.add(escape(endpoint.getName()));
+		if (bool(profile, "discordLinked")) tags.add("Discord linked");
+		JsonObject who = member.deepCopy();
+		if (!who.has("rankId") && profile.has("titleId")) who.addProperty("rankId", integer(profile, "titleId", 0));
+		BufferedImage icon = plugin.presence().nameIcon(who);
+		if (!tags.isEmpty() || icon != null)
+		{
+			JLabel tagLine = htmlLabel(html(String.join(" · ", tags), CARD_TEXT_W - 30), MUTED, smallFont());
+			if (icon != null)
+			{
+				tagLine.setIcon(new ImageIcon(icon));
+				tagLine.setIconTextGap(4);
+			}
+			lines.add(tagLine);
+		}
 		LocalDate joined = joined();
 		String tenure = joined == null ? "" : tenure(joined, LocalDate.now());
 		if (!tenure.isEmpty()) addGap(lines, GAP_S, label("Member for " + tenure, TEXT, headingFont()));
