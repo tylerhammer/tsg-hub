@@ -45,6 +45,8 @@ final class GroupTracker
 	private static final long IDLE_MINUTES = 30;
 	static final int KEEPALIVE_SECONDS = 30;
 	private static final int PRAYER_REFRESH_TICKS = 100;
+	private static final long READY_MINUTES = 10;
+	private static final int ALL_READY_TICKS = 50;
 	private static final Set<Integer> PRAYER_VARBITS = prayerVarbits();
 
 	// Member callbacks run on the Swing thread.
@@ -57,6 +59,10 @@ final class GroupTracker
 		void membersCleared();
 
 		void areasChanged();
+
+		void readyChanged();
+
+		void everyoneReady();
 
 		// Runs on the event thread.
 		void partyChanged(String passphrase);
@@ -79,6 +85,8 @@ final class GroupTracker
 	private volatile PartyPlayer selfView;
 	private volatile Instant lastLogout = Instant.now();
 	private TsgGroupUpdate currentChange = new TsgGroupUpdate();
+	private Instant readyAt;
+	private int allReadyTick = -1;
 
 	void start()
 	{
@@ -98,6 +106,7 @@ final class GroupTracker
 			clean.setS(Collections.emptySet());
 			clean.setRp(null);
 			clean.setQ(new int[0]);
+			clean.setRd(false);
 			partyService.send(clean);
 		}
 		wsClient.unregisterMessage(TsgGroupUpdate.class);
@@ -130,6 +139,77 @@ final class GroupTracker
 		TsgGroupUpdate c = new TsgGroupUpdate();
 		c.getM().add(new PartyMiscChange(W, me.getWorld()));
 		partyService.send(c);
+	}
+
+	boolean canReady()
+	{
+		PartyPlayer me = myPlayer;
+		return isSharing() && me != null && me.getWorld() > 0;
+	}
+
+	boolean isReady()
+	{
+		PartyPlayer me = myPlayer;
+		return me != null && me.isReady();
+	}
+
+	int[] readiness()
+	{
+		int ready = 0;
+		int online = 0;
+		List<PartyPlayer> players = new ArrayList<>(partyMembers.values());
+		PartyPlayer me = myPlayer;
+		if (me != null) players.add(me);
+		for (PartyPlayer p : players)
+		{
+			if (p.getWorld() <= 0) continue;
+			online++;
+			if (p.isReady()) ready++;
+		}
+		return new int[]{ready, online};
+	}
+
+	void setReady(boolean ready)
+	{
+		clientThread.invokeLater(() -> markReady(ready));
+	}
+
+	private void markReady(boolean ready)
+	{
+		PartyPlayer me = myPlayer;
+		if (me == null || me.isReady() == ready || partyService.getLocalMember() == null) return;
+		if (ready && (!isSharing() || me.getWorld() <= 0)) return;
+		me.setReady(ready);
+		readyAt = ready ? Instant.now() : null;
+		allReadyTick = -1;
+		TsgGroupUpdate c = new TsgGroupUpdate();
+		c.setRd(ready);
+		c.setMemberId(partyService.getLocalMember().getMemberId());
+		sendUpdate(c);
+		SwingUtilities.invokeLater(listener::readyChanged);
+	}
+
+	private void checkReady()
+	{
+		if (!myPlayer.isReady()) return;
+		if (readyAt == null || readyAt.isBefore(Instant.now().minus(READY_MINUTES, ChronoUnit.MINUTES)))
+		{
+			markReady(false);
+			return;
+		}
+		List<PartyPlayer> online = new ArrayList<>();
+		for (PartyPlayer p : partyMembers.values()) if (p.getWorld() > 0) online.add(p);
+		if (online.isEmpty() || !online.stream().allMatch(PartyPlayer::isReady))
+		{
+			allReadyTick = -1;
+			return;
+		}
+		if (allReadyTick < 0)
+		{
+			allReadyTick = client.getTickCount();
+			listener.everyoneReady();
+		}
+		else if (client.getTickCount() - allReadyTick >= ALL_READY_TICKS) markReady(false);
 	}
 
 	List<String> areas()
@@ -192,13 +272,17 @@ final class GroupTracker
 		if (c.getGameState() == GameState.LOGGED_IN)
 		{
 			if (myPlayer.getWorld() == client.getWorld()) return;
+			boolean wasOut = myPlayer.getWorld() <= 0;
 			trackMisc(W, client.getWorld(), myPlayer.getWorld(), myPlayer::setWorld);
+			if (wasOut) SwingUtilities.invokeLater(listener::readyChanged);
 		}
 
 		if (c.getGameState() == GameState.LOGIN_SCREEN)
 		{
 			if (myPlayer.getWorld() == 0) return;
+			markReady(false);
 			trackMisc(W, 0, myPlayer.getWorld(), myPlayer::setWorld);
+			SwingUtilities.invokeLater(listener::readyChanged);
 			sendUpdate(currentChange);
 			currentChange = new TsgGroupUpdate();
 		}
@@ -215,7 +299,10 @@ final class GroupTracker
 	public void onUserPart(UserPart event)
 	{
 		PartyPlayer removed = partyMembers.remove(event.getMemberId());
-		if (removed != null) SwingUtilities.invokeLater(() -> listener.memberRemoved(removed));
+		if (removed != null) SwingUtilities.invokeLater(() -> {
+			listener.memberRemoved(removed);
+			if (removed.isReady()) listener.readyChanged();
+		});
 	}
 
 	@Subscribe
@@ -271,6 +358,7 @@ final class GroupTracker
 		}
 
 		if (myPlayer.getSpellbook() == -1) updateSpellbook();
+		checkReady();
 
 		String currentArea = area.get();
 		if (!currentArea.equals(myPlayer.getArea()))
@@ -367,13 +455,17 @@ final class GroupTracker
 
 		clientThread.invoke(() ->
 		{
+			boolean wasReady = player.isReady();
 			e.process(player, itemManager);
 			boolean areaChanged = e.hasAreaChange();
+			boolean readyChanged = wasReady != player.isReady() || (player.isReady() && player.getWorld() <= 0);
+			if (player.getWorld() <= 0) player.setReady(false);
 			SwingUtilities.invokeLater(() ->
 			{
 				if (partyMembers.get(e.getMemberId()) != player) return;
 				listener.memberUpdated(player, false);
 				if (areaChanged) listener.areasChanged();
+				if (readyChanged) listener.readyChanged();
 			});
 		});
 	}
@@ -484,6 +576,7 @@ final class GroupTracker
 		c.getM().add(new PartyMiscChange(A, myPlayer.getArea()));
 		if (myPlayer.getPrayers() != null) setPrayers(c);
 		c.getM().add(new PartyMiscChange(U, myPlayer.getUsername()));
+		c.setRd(myPlayer.isReady());
 		if (client.isClientThread()) c.setRp(packRunes(runePouch(client, itemManager)));
 		c.setQ(Quiver.pack(myPlayer.getQuiver().getQuiverAmmo()));
 

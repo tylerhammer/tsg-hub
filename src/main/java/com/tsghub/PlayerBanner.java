@@ -41,6 +41,7 @@ class PlayerBanner extends JPanel
 	private static final String SPRITE_KEY = "tsghub.sprite";
 	private static final int[] SPELLBOOK_SPRITES = {SpriteID.SideIcons.MAGIC, SpriteID.SideIcons.SPELLBOOK_ANCIENT_MAGICKS, SpriteID.SideIcons.SPELLBOOK_LUNAR, SpriteID.SideIcons.SPELLBOOK_ARCEUUS};
 	private static final String[] SPELLBOOKS = {"Standard", "Ancient", "Lunar", "Arceuus"};
+	private static final Icon READY = readyIcon();
 
 	private final SpriteManager spriteManager;
 	private final JLabel nameLabel = fullTextLabel();
@@ -100,7 +101,11 @@ class PlayerBanner extends JPanel
 		boolean online = !Strings.isNullOrEmpty(player.getUsername());
 		nameLabel.setText(online ? player.getUsername() : "Not logged in");
 		nameLabel.setForeground(online ? TEXT : MUTED);
-		nameLabel.setToolTipText(online && player.getStats() != null ? "Combat level " + player.getStats().getCombatLevel() : null);
+		boolean ready = online && player.isReady();
+		nameLabel.setIcon(ready ? READY : null);
+		nameLabel.setIconTextGap(4);
+		String combat = online && player.getStats() != null ? "Combat level " + player.getStats().getCombatLevel() : null;
+		nameLabel.setToolTipText(ready ? (combat == null ? "Ready" : "Ready · " + combat) : combat);
 		updateWorld(player, displayWorld);
 		refreshStats();
 		updateSpellbookIcon(player.getSpellbook());
@@ -168,6 +173,40 @@ class PlayerBanner extends JPanel
 			if (Integer.valueOf(spriteID).equals(label.getClientProperty(SPRITE_KEY)))
 				label.setIcon(new ImageIcon(ImageUtil.resizeImage(img, STAT_ICON, STAT_ICON)));
 		}));
+	}
+
+	private static Icon readyIcon()
+	{
+		Font font = boldFont();
+		BufferedImage probe = new BufferedImage(40, 40, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D p = probe.createGraphics();
+		p.setFont(font);
+		int ascent = p.getFontMetrics().getAscent();
+		int height = p.getFontMetrics().getHeight();
+		p.drawString("R", 10, 10 + ascent);
+		p.dispose();
+		int left = 40, right = -1, top = 40, bottom = -1;
+		for (int y = 0; y < 40; y++)
+			for (int x = 0; x < 40; x++)
+				if (probe.getRGB(x, y) >>> 24 != 0)
+				{
+					left = Math.min(left, x);
+					right = Math.max(right, x);
+					top = Math.min(top, y);
+					bottom = Math.max(bottom, y);
+				}
+		int w = right - left + 1, h = bottom - top + 1, pad = 2;
+		int size = h + pad * 2;
+		int y0 = top - 10 - pad;
+		BufferedImage img = new BufferedImage(size, Math.max(height, y0 + size), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = smooth(img.getGraphics());
+		g.setColor(SUCCESS);
+		g.fillRoundRect(0, y0, size, size, 4, 4);
+		g.setFont(font);
+		g.setColor(BACKGROUND);
+		g.drawString("R", (size - w) / 2 - (left - 10), ascent);
+		g.dispose();
+		return new ImageIcon(img);
 	}
 
 	private static JLabel statLabel(String tooltip)

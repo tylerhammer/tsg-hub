@@ -318,6 +318,34 @@ final class TsgHubGroups implements GroupTracker.Listener
 		});
 	}
 
+	boolean canReady()
+	{
+		GroupTracker t = tracker;
+		return t != null && t.canReady();
+	}
+
+	boolean isReady()
+	{
+		GroupTracker t = tracker;
+		return t != null && t.isReady();
+	}
+
+	int[] readiness()
+	{
+		GroupTracker t = tracker;
+		return t == null ? new int[2] : t.readiness();
+	}
+
+	void setReady(boolean ready)
+	{
+		GroupTracker t = tracker;
+		if (t != null) t.setReady(ready);
+	}
+
+	@Override public void readyChanged() { parties(s -> s.partiesView.readyChanged()); }
+
+	@Override public void everyoneReady() { plugin.chat().partyReady(); }
+
 	List<String> liveAreas()
 	{
 		GroupTracker t = tracker;

@@ -44,11 +44,12 @@ class TsgGroupUpdate extends PartyMemberMessage
 	Integer up; // Unlocked prayers (deadeye/vigour), bit-packed
 	int[] rp; // Rune pouch item ID and qty
 	int[] q; // Quiver itemId and qty
+	Boolean rd; // Ready
 
 	boolean isValid()
 	{
 		return i != null || e != null || (s != null && !s.isEmpty()) || (m != null && !m.isEmpty())
-			|| hasPrayers() || rp != null || q != null;
+			|| hasPrayers() || rp != null || q != null || rd != null;
 	}
 
 	// Unset unneeded variables to minimize payload
@@ -75,6 +76,7 @@ class TsgGroupUpdate extends PartyMemberMessage
 		if (m != null) m.forEach(change -> change.process(player));
 		if (hasPrayers()) player.setPrayers(new int[]{ap == null ? 0 : ap, ep == null ? 0 : ep, up == null ? 0 : up});
 		if (rp != null) player.setRunesInPouch(Arrays.stream(rp).mapToObj(r -> new GameItem(r & 0x3FFFF, r >>> 18, itemManager)).toArray(GameItem[]::new));
+		if (rd != null) player.setReady(rd);
 		if (q != null) player.getQuiver().setQuiverAmmo(q.length == 2 ? new GameItem(q[0], q[1], itemManager) : null);
 	}
 
