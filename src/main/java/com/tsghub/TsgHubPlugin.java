@@ -73,6 +73,8 @@ public class TsgHubPlugin extends Plugin
 	@Inject private InfoBoxManager infoBoxManager;
 	@Inject private SkillIconManager skillIconManager;
 	@Inject private Notifier notifier;
+	@Inject private net.runelite.client.game.chatbox.ChatboxPanelManager chatboxPanelManager;
+	@Inject private net.runelite.client.ui.components.colorpicker.ColorPickerManager colorPickerManager;
 	@Inject @Named("developerMode") private boolean developerMode;
 	@Getter private TsgHubSession session;
 	@Getter private TsgHubClan clan;
@@ -115,6 +117,7 @@ public class TsgHubPlugin extends Plugin
 	private boolean worldMapOpen;
 	private GroupTracker groupTracker;
 	private TsgHubDefence defence;
+	@Getter private TsgHubPartyTiles partyTiles;
 
 	@Override
 	protected void startUp()
@@ -168,6 +171,8 @@ public class TsgHubPlugin extends Plugin
 		poll(drops::autoRefresh, TsgHubDrops.REFRESH_SECONDS);
 		records = new TsgHubRecords(this, configManager, executor, this::api);
 		tilePacks = subscribe(overlay(new TsgHubTilePacks(this, client, this::api, gson)));
+		partyTiles = subscribe(overlay(new TsgHubPartyTiles(client, partyService, wsClient, chatboxPanelManager, colorPickerManager)));
+		partyTiles.start();
 		lfg = new TsgHubLfg(this, this::api, notifier);
 		every(lfg::tick, 30, 30);
 		tracker = subscribe(new TsgHubGameTracker(this, client, clientThread, itemManager, executor));
@@ -233,6 +238,7 @@ public class TsgHubPlugin extends Plugin
 		if (navigationButton != null) clientToolbar.removeNavigation(navigationButton);
 		if (defence != null) defence.stop();
 		if (groupTracker != null) groupTracker.stop();
+		if (partyTiles != null) partyTiles.stop();
 		subscribers.forEach(eventBus::unregister);
 		subscribers.clear();
 		if (groups != null && groupTracker != null && groupTracker.isSharing()) partyService.changeParty(null);
