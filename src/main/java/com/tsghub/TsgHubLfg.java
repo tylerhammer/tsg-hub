@@ -21,9 +21,10 @@ final class TsgHubLfg
 	private final Map<String, Set<String>> rosters = new HashMap<>();
 	private final Map<String, String> parties = new HashMap<>();
 	private final Set<String> reminded = new HashSet<>();
-	// Listings whose party we already joined for you, and those we warned you about instead.
+	// Listings whose party we already joined for you, those we warned you about instead, and those you started.
 	private final Set<String> partied = new HashSet<>();
 	private final Set<String> partyWarned = new HashSet<>();
+	private final Set<String> startedHere = new HashSet<>();
 	private volatile JsonArray listings;
 	private volatile JsonArray free = new JsonArray();
 
@@ -82,6 +83,7 @@ final class TsgHubLfg
 		parties.keySet().retainAll(ids);
 		partied.retainAll(ids);
 		partyWarned.retainAll(ids);
+		startedHere.retainAll(ids);
 		tick();
 		plugin.ui(s -> s.lfgView.refresh());
 	}
@@ -117,15 +119,16 @@ final class TsgHubLfg
 		}
 	}
 
-	// The server starts the party at the listed time. The host and everyone who's in join it.
-	// Nobody gets pulled out of a party they're already in: they get one chat warning and Join party still works.
+	// The server starts the party at the listed time, using a hub party the roster is already in when there is one.
+	// The host and everyone who's in join it. Only whoever pressed Start group gets pulled out of another party:
+	// the rest get one chat warning and Join party still works.
 	private void autoParty(JsonObject l)
 	{
 		String id = str(l, "id"), party = str(l, "party");
 		boolean due = !party.isEmpty() && (bool(l, "hosting") || "in".equals(str(l, "you")));
 		if (!due || partied.contains(id) || !plugin.canUseHub()) return;
 		String current = plugin.groups().partyPassphrase();
-		if (current == null) plugin.groups().join(str(l, "groupId"));
+		if (current == null || !current.equals(party) && startedHere.contains(id)) plugin.groups().join(str(l, "groupId"));
 		else if (!current.equals(party))
 		{
 			if (partyWarned.add(id)) say("You're already in a party, so you weren't moved into the " + str(l, "name") + " party. Use Join party in the group finder.");
@@ -180,6 +183,10 @@ final class TsgHubLfg
 
 	void start(JsonObject l, Consumer<String> failed)
 	{
+		synchronized (this)
+		{
+			startedHere.add(str(l, "id"));
+		}
 		send("POST", "/v1/lfg/" + str(l, "id") + "/start", new JsonObject(), e -> { if (e != null) failed.accept(e); });
 	}
 

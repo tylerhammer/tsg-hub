@@ -19,6 +19,7 @@ final class TsgHubLfgView
 {
 	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 	private static final String UNDECIDED = TsgHubLfg.ACTIVITIES.get(0);
+	private static final String START_HINT = "Start group moves the roster into your party, or makes one. It starts on its own at the listed time.";
 	private final TsgHubPlugin plugin;
 	private final TsgHubSidebarPanel shell;
 	private final JComboBox<String> activity = new JComboBox<>(TsgHubLfg.ACTIVITIES.toArray(new String[0]));
@@ -290,6 +291,11 @@ final class TsgHubLfgView
 			shell.page.add(fitHeight(segmented(new String[] {"I'm in", "Maybe"}, chosen, CHAT_SUCCESS, SUCCESS, i ->
 				plugin.lfg().rsvp(str(l, "id"), i == chosen ? "" : i == 0 ? "in" : "maybe", this::failed))));
 			addGap(shell.page, GAP_S, hint(chosen < 0 ? "Join here or on Discord." : "Click your choice again to leave."));
+			if ("in".equals(you) && str(l, "party").isEmpty())
+			{
+				addGap(shell.page, GAP_M, fitHeight(onClick(button("Start group"), () -> plugin.lfg().start(l, this::failed))));
+				addGap(shell.page, GAP_S, hint(START_HINT));
+			}
 		}
 		addGap(shell.page, GAP_S, error);
 		error.setVisible(false);
@@ -305,7 +311,7 @@ final class TsgHubLfgView
 			if (confirm(shell, "Cancel listing", "Cancel " + str(l, "name") + " for everyone?", "Cancel listing", true)) plugin.lfg().cancel(str(l, "id"), this::failed);
 		}));
 		addGap(shell.page, GAP_S, fitHeight(buttons));
-		addGap(shell.page, GAP_S, hint(str(l, "party").isEmpty() ? "Start group makes a party and moves the roster into it. It starts on its own at the listed time." : "The roster has the passphrase."));
+		addGap(shell.page, GAP_S, hint(str(l, "party").isEmpty() ? START_HINT : "The roster has the passphrase."));
 	}
 
 	private void failed(String message)
