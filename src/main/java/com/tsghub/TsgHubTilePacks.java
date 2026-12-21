@@ -19,7 +19,7 @@ final class TsgHubTilePacks extends Overlay
 {
 	static final int MAX_TILES = 500;
 	private static final String ENABLED = "tilePacks";
-	private static final Color DEFAULT_COLOR = new Color(255, 214, 0);
+	static final Color DEFAULT_COLOR = new Color(255, 214, 0);
 
 	private final TsgHubPlugin plugin;
 	private final Client client;
@@ -149,24 +149,20 @@ final class TsgHubTilePacks extends Overlay
 				int region = integer(tile, "regionId", -1);
 				if (!regions.contains(region)) continue;
 				WorldPoint point = WorldPoint.fromRegion(region, integer(tile, "regionX", 0), integer(tile, "regionY", 0), integer(tile, "z", 0));
-				String hex = str(tile, "color");
-				Color color = hex.isEmpty() ? DEFAULT_COLOR : ColorUtil.fromHex(hex);
-				for (WorldPoint local : WorldPoint.toLocalInstance(view, point)) next.add(new Object[]{local, color == null ? DEFAULT_COLOR : color, str(tile, "label")});
+				addTile(next, view, point, str(tile, "color"), str(tile, "label"));
 			}
 		}
 		points = next;
 	}
 
-	@Override
-	public Dimension render(Graphics2D graphics)
+	static void addTile(List<Object[]> out, WorldView view, WorldPoint point, String hex, String label)
 	{
-		WorldView view = client.getTopLevelWorldView();
-		if (view == null || enabled.isEmpty()) return null;
-		if (dirty)
-		{
-			dirty = false;
-			rebuild(view);
-		}
+		Color color = hex == null || hex.isEmpty() ? null : ColorUtil.fromHex(hex);
+		for (WorldPoint local : WorldPoint.toLocalInstance(view, point)) out.add(new Object[]{local, color == null ? DEFAULT_COLOR : color, label == null ? "" : label});
+	}
+
+	static void draw(Client client, Graphics2D graphics, WorldView view, List<Object[]> points)
+	{
 		for (Object[] point : points)
 		{
 			WorldPoint world = (WorldPoint) point[0];
@@ -180,6 +176,19 @@ final class TsgHubTilePacks extends Overlay
 			Point text = label.isEmpty() ? null : Perspective.getCanvasTextLocation(client, graphics, local, label, 0);
 			if (text != null) OverlayUtil.renderTextLocation(graphics, text, label, color);
 		}
+	}
+
+	@Override
+	public Dimension render(Graphics2D graphics)
+	{
+		WorldView view = client.getTopLevelWorldView();
+		if (view == null || enabled.isEmpty()) return null;
+		if (dirty)
+		{
+			dirty = false;
+			rebuild(view);
+		}
+		draw(client, graphics, view, points);
 		return null;
 	}
 }

@@ -180,6 +180,10 @@ The **Tile packs** section lists ground marker packs that clanmates have shared,
 
 To share your own, mark the tiles with RuneLite's **Ground Markers** plugin, right-click the world map orb and export them, then click **Add pack**, give it a name (and a note or guide link if you like), click **Paste tiles** and **Share**. Packs go live for the whole clan straight away, up to 500 tiles each. You can delete packs you added, and admins can delete any pack. Tile packs are drawn separately, so they never change your own Ground Markers.
 
+### Party tiles
+
+In a party, hold **Shift** and right-click a tile to **Mark** a party tile. Everyone in the party running TSG Hub sees it right away. Shift-right-click a party tile to **Label** it, **Color** it, **Unmark** it or **Clear all**. Anyone in the party can change any party tile. Party tiles are temporary: they go away when you leave the party, up to 100 at a time. Untick **Party tiles** under your party's members to hide them and the menu options until you join another party.
+
 ## News
 
 The **News** section lists announcements from the clan admins, pinned ones first. A pin marks pinned posts, a green dot marks ones you haven't read, and the **News** row on the home screen shows how many are new. Each new announcement appears in your chatbox once, when you log in or when it's posted. Links in an announcement show the full address and ask before opening in your browser. Turn that off with **Clan announcements** under **Chat** in the plugin settings.

@@ -177,6 +177,14 @@ final class TsgHubPartiesView
 			groupsPage.add(fitHeight(leaderActions));
 		}
 		else groupsPage.add(fitHeight(title));
+		TsgHubPartyTiles tiles = plugin.partyTiles();
+		JButton tilesToggle = button(tiles.isShown() ? "Hide party tiles" : "Show party tiles");
+		tilesToggle.setToolTipText("Shift-right-click a tile in game to mark it for the party");
+		tilesToggle.addActionListener(e -> {
+			tiles.setShown(!tiles.isShown());
+			renderGroups();
+		});
+		addGap(groupsPage, GAP_S, fitHeight(tilesToggle));
 		groupsPage.add(gap(GAP_S));
 
 		String currentId = group == null ? "" : str(group, "id");
