@@ -121,6 +121,11 @@ final class TsgHubChat
 		local(new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append(Text.escapeJagex(text)));
 	}
 
+	void partyReady()
+	{
+		local(new ChatMessageBuilder().append(ChatColorType.HIGHLIGHT).append("Everyone in your party is ready."));
+	}
+
 	void defenceSpec(String text)
 	{
 		if (config.defenceChat()) local(new ChatMessageBuilder().append(ChatColorType.NORMAL).append(Text.escapeJagex(text)));

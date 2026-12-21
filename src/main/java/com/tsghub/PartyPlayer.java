@@ -49,6 +49,7 @@ class PartyPlayer
 	private Quiver quiver = new Quiver(null, false, false);
 	// 0=Standard, 1=Ancient, 2=Lunar, 3=Arceuus
 	private int spellbook = -1;
+	private boolean ready;
 
 	PartyPlayer(PartyMember member)
 	{

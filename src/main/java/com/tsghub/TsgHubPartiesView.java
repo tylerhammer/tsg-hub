@@ -98,6 +98,12 @@ final class TsgHubPartiesView
 		if (shell.shows(View.GROUPS)) renderGroups();
 	}
 
+	void readyChanged()
+	{
+		if (!shell.shows(View.GROUPS) || browsingParties || !plugin.groups().inGroup()) return;
+		renderGroups();
+	}
+
 	void partyAreasChanged()
 	{
 		TsgHubGroups groups = plugin.groups();
@@ -137,6 +143,8 @@ final class TsgHubPartiesView
 	{
 		int count = group == null ? 0 : array(group, "members").size();
 		String members = count == 0 ? "" : count == 1 ? "Just you so far" : count + " members";
+		int[] ready = plugin.groups().readiness();
+		if (ready[0] > 0) members += (members.isEmpty() ? "" : " · ") + (ready[0] == ready[1] ? "All ready" : ready[0] + "/" + ready[1] + " ready");
 		if (group != null && bool(group, "locked")) members = members.isEmpty() ? "Locked" : members + " · Locked";
 		shell.viewHeader(View.GROUPS, group == null ? "Your party" : currentTitle(group), members, members);
 	}
@@ -147,6 +155,7 @@ final class TsgHubPartiesView
 
 		groupsPage.add(shell.groupMembers);
 		groupsPage.add(gap(GAP_L));
+		if (group != null && array(group, "members").size() > 1) addReady();
 		addPanels(group);
 
 		JButton title = button("Set title");
@@ -192,6 +201,22 @@ final class TsgHubPartiesView
 		actions.add(leave);
 		groupsPage.add(fitHeight(actions));
 		groupsPage.add(groupError);
+	}
+
+	private void addReady()
+	{
+		TsgHubGroups groups = plugin.groups();
+		boolean ready = groups.isReady();
+		JButton toggle = ready ? button("Not ready") : primaryButton("Ready");
+		toggle.setEnabled(ready || groups.canReady());
+		toggle.setToolTipText(ready ? "Clears when everyone's ready, you log out, or after 10 minutes"
+			: groups.canReady() ? "Let the party know you're back" : "Log in to mark yourself ready");
+		toggle.addActionListener(e -> {
+			toggle.setEnabled(false);
+			groups.setReady(!ready);
+		});
+		groupsPage.add(fitHeight(toggle));
+		groupsPage.add(gap(GAP_S));
 	}
 
 	private void addPanels(JsonObject group)
