@@ -23,7 +23,6 @@ final class TsgHubPartiesView
 	final JScrollPane groupsScroll = scroll(groupsPage);
 	private final JButton createGroupButton = primaryButton("New party");
 	private final JLabel groupError = label("", TsgHubTheme.ERROR, smallFont());
-	private final JCheckBox partyTiles = new JCheckBox("Party tiles");
 	private JsonArray groupList;
 	private boolean groupBusy;
 	boolean browsingParties;
@@ -35,9 +34,6 @@ final class TsgHubPartiesView
 		shell.groupMembers.setKickHandler(() -> plugin.groups().isLeader(), this::confirmKick);
 		createGroupButton.addActionListener(e -> submitCreateGroup());
 		groupError.setVisible(false);
-		plain(partyTiles, MUTED).setFont(smallFont());
-		partyTiles.setToolTipText("Show party tiles. Shift-right-click a tile in game to mark one for the party.");
-		partyTiles.addActionListener(e -> plugin.partyTiles().setShown(partyTiles.isSelected()));
 	}
 
 	String partiesSummary()
@@ -150,9 +146,7 @@ final class TsgHubPartiesView
 		setPartyHeader(group);
 
 		groupsPage.add(shell.groupMembers);
-		partyTiles.setSelected(plugin.partyTiles().isShown());
-		groupsPage.add(fitHeight(partyTiles));
-		groupsPage.add(gap(GAP_M));
+		groupsPage.add(gap(GAP_L));
 		addPanels(group);
 
 		JButton title = button("Set title");
@@ -174,6 +168,14 @@ final class TsgHubPartiesView
 			groupsPage.add(fitHeight(leaderActions));
 		}
 		else groupsPage.add(fitHeight(title));
+		TsgHubPartyTiles tiles = plugin.partyTiles();
+		JButton tilesToggle = button(tiles.isShown() ? "Hide party tiles" : "Show party tiles");
+		tilesToggle.setToolTipText("Shift-right-click a tile in game to mark it for the party");
+		tilesToggle.addActionListener(e -> {
+			tiles.setShown(!tiles.isShown());
+			renderGroups();
+		});
+		addGap(groupsPage, GAP_S, fitHeight(tilesToggle));
 		groupsPage.add(gap(GAP_S));
 
 		String currentId = group == null ? "" : str(group, "id");
