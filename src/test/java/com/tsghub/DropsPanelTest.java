@@ -75,6 +75,17 @@ public class DropsPanelTest
 	}
 
 	@Test
+	public void dropDate()
+	{
+		ZoneId zone = ZoneId.of("America/New_York");
+		Instant now = Instant.parse("2026-09-28T16:00:00Z");
+		assertEquals("11h", TsgHubDrops.dropDate("2026-09-28T05:00:00Z", now, zone));
+		assertEquals("27 Sep", TsgHubDrops.dropDate("2026-09-28T03:00:00Z", now, zone));
+		assertEquals("26 Sep 2025", TsgHubDrops.dropDate("2025-09-26T12:00:00Z", now, zone));
+		assertEquals("", TsgHubDrops.dropDate("", now, zone));
+	}
+
+	@Test
 	public void coinColor()
 	{
 		assertEquals(new Color(255, 255, 0), TsgHubUi.coinColor(99_999));

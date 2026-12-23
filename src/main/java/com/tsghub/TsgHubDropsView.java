@@ -178,7 +178,9 @@ final class TsgHubDropsView
 		if (east == log) log = null;
 		Component who = showPlayer ? shrinkable(label(player, self ? ACCENT : MUTED, smallFont())) : log == null ? tags : row(tags, log);
 		JPanel second = row(who, east == null ? Box.createHorizontalStrut(0) : east);
-		JPanel text = twoLines(row(name, caption(TsgHubDrops.dropWhen(str(drop, "receivedAt"), now, zone))), second);
+		String at = str(drop, "receivedAt");
+		String when = showPlayer ? TsgHubDrops.dropWhen(at, now, zone) : TsgHubDrops.dropDate(at, now, zone);
+		JPanel text = twoLines(row(name, caption(when)), second);
 		if (showPlayer && (tags.getComponentCount() > 0 || log != null)) addGap(text, GAP_XS, log == null ? tags : row(tags, log));
 		card.add(fillWidth(text), BorderLayout.CENTER);
 		fullTextTooltip(card, () -> TsgHubDrops.dropTooltip(drop));
