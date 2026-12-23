@@ -354,6 +354,14 @@ final class TsgHubDrops
 		return Instant.parse(iso).atZone(zone).format(TsgHubFormat.CLOCK_24);
 	}
 
+	static String dropDate(String iso, Instant now, ZoneId zone)
+	{
+		Instant at = instant(iso);
+		if (at == null) return "";
+		boolean today = at.atZone(zone).toLocalDate().equals(now.atZone(zone).toLocalDate());
+		return today ? dropWhen(iso, now, zone) : TsgHubFormat.shortDate(iso, now, zone);
+	}
+
 	static String dropDay(String iso, Instant now, ZoneId zone)
 	{
 		Instant then;
