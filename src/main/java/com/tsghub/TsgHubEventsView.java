@@ -19,6 +19,7 @@ import static net.runelite.client.util.ColorUtil.toHexColor;
 final class TsgHubEventsView
 {
 	private static final int MAX_PLACES = 5;
+	private static final int TIP_COLUMN_MAX = 10;
 
 	private final TsgHubPlugin plugin;
 	private final TsgHubSidebarPanel shell;
@@ -138,11 +139,9 @@ final class TsgHubEventsView
 		int count = integer(interest, "count", 0);
 		if (count > 0)
 		{
-			JLabel who = detail("Interested", String.valueOf(count));
+			lines.add(detail("Interested", String.valueOf(count)));
 			List<String> names = strings(array(interest, "names"));
-			if (count > names.size()) names.add((count - names.size()) + " more on Discord");
-			who.setToolTipText(plainTip(String.join(", ", names)));
-			lines.add(who);
+			fullTextTooltip(card, () -> interestTip(names, count, plugin.clan().playerName()));
 		}
 		addPrizes(lines, event);
 		card.add(lines, BorderLayout.CENTER);
@@ -163,6 +162,28 @@ final class TsgHubEventsView
 			shell.page.add(linkedHtml(postHtml(notes), TEXT, plainFont(), TEXT_W));
 		}
 		shell.refreshPage();
+	}
+
+	static String interestTip(List<String> names, int count, String self)
+	{
+		StringBuilder out = new StringBuilder(tipSection(true, tipLine(MUTED, "<b>INTERESTED</b>")));
+		if (!names.isEmpty())
+		{
+			int columns = names.size() > TIP_COLUMN_MAX ? 2 : 1;
+			int rows = (names.size() + columns - 1) / columns;
+			StringBuilder table = new StringBuilder("<table cellspacing='0' cellpadding='0' width='100%'>");
+			for (int row = 0; row < rows; row++)
+			{
+				table.append("<tr>");
+				for (int i = row; i < rows * columns; i += rows)
+					table.append("<td width='").append(100 / columns).append("%'>").append(i < names.size() ? nameHtml(names.get(i), self) : "").append("</td>");
+				table.append("</tr>");
+			}
+			out.append(tipCard(ACCENT, table.append("</table>").toString()));
+		}
+		int more = count - names.size();
+		if (more > 0) out.append(tipSection(false, tipLine(MUTED, (names.isEmpty() ? "" : "+") + more + (names.isEmpty() ? " on Discord" : " more on Discord"))));
+		return out.toString();
 	}
 
 	private JLabel detail(String label, String value)
