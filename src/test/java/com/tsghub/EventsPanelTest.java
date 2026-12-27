@@ -10,6 +10,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.Collections;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -50,6 +52,19 @@ public class EventsPanelTest
 		assertEquals("Mining", TsgHubEvents.eventDetail(event("{\"type\":\"skill\",\"config\":{\"skill\":\"MINING\"}}")));
 		assertEquals("Vardorvis", TsgHubEvents.eventDetail(event("{\"type\":\"boss\",\"config\":{\"npcName\":\"Vardorvis\"}}")));
 		assertEquals("W420 · Falador Party Room", TsgHubEvents.eventDetail(event("{\"type\":\"drop-party\",\"config\":{\"world\":420,\"location\":\"Falador Party Room\"}}")));
+	}
+
+	@Test
+	public void interestTip()
+	{
+		String few = TsgHubEventsView.interestTip(Arrays.asList("Alice", "<b>Bob"), 3, "");
+		assertEquals(3, few.split("<tr>", -1).length - 1);
+		assertTrue(few.contains("&lt;b&gt;Bob"));
+		assertTrue(few.contains("+1 more on Discord"));
+		String many = TsgHubEventsView.interestTip(Collections.nCopies(11, "Alice"), 11, "");
+		assertEquals(11, many.split("Alice", -1).length - 1);
+		assertEquals(7, many.split("<tr>", -1).length - 1);
+		assertFalse(many.contains("Discord"));
 	}
 
 	@Test
